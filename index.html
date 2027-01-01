@@ -453,6 +453,20 @@
   }
 
   /* Modal */
+  /* Sign-in screen: covers the whole app until Google Drive is connected and
+     the data has loaded, so nothing can be entered while signed out. */
+  #signinGate{
+    position:fixed;inset:0;z-index:200;
+    background:var(--bg);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:24px;text-align:center;
+  }
+  #signinGate.hidden{display:none;}
+  #signinGate img{width:84px;height:84px;border-radius:20px;margin-bottom:18px;}
+  #signinGate h1{font-family:'Fraunces',serif;font-weight:600;font-size:26px;margin:0 0 8px;}
+  #signinGate p{color:var(--text-dim);font-size:14px;line-height:1.6;max-width:320px;margin:0 0 22px;}
+  #signinGate .btn{font-size:15px;padding:12px 22px;}
+  #signinGateStatus{color:var(--text-faint);font-size:12.5px;margin-top:16px;min-height:18px;}
   .overlay{
     display:none;
     position:fixed;inset:0;
@@ -606,6 +620,13 @@
 </head>
 <body>
 
+<div id="signinGate">
+  <img src="icon-192.png" alt="">
+  <h1>Personal Assistant</h1>
+  <p id="signinGateMsg">Sign in with Google to open your goals, routines and finances. Your data is kept in your Google Drive.</p>
+  <button class="btn btn-primary" id="signinGateBtn" style="display:none;">Sign in with Google</button>
+  <div id="signinGateStatus">Connecting to Google…</div>
+</div>
 <button id="settingsBtn" class="gear-btn" title="Settings" aria-label="Settings">⚙</button>
 
 <!-- Home Page -->
@@ -1133,6 +1154,69 @@
   var driveFileId = null;
   var drivePushTimer = null;
   var isApplyingRemoteState = false; // guards against re-pushing data we just pulled
+  var driveRefreshTimer = null;
+  var silentRefresh = false; // true while renewing the token in the background
+  // Set when a save couldn't reach Drive (e.g. sign-in expired mid-push). On the
+  // next sign-in the local copy is pushed first instead of being overwritten.
+  var PENDING_PUSH_KEY = "personal_assistant_pending_push";
+
+  // ---------- Sign-in screen ----------
+  var gate = document.getElementById("signinGate");
+  function showGate(msg, showButton, status){
+    document.querySelectorAll(".overlay.show").forEach(function(o){ o.classList.remove("show"); });
+    document.getElementById("signinGateMsg").textContent = msg ||
+      "Sign in with Google to open your goals, routines and finances. Your data is kept in your Google Drive.";
+    document.getElementById("signinGateBtn").style.display = showButton ? "" : "none";
+    document.getElementById("signinGateStatus").textContent = status || "";
+    gate.classList.remove("hidden");
+  }
+  function hideGate(){ gate.classList.add("hidden"); }
+  function gateIsOpen(){ return !gate.classList.contains("hidden"); }
+
+  document.getElementById("signinGateBtn").addEventListener("click", function(){
+    if(!driveTokenClient){ document.getElementById("signinGateStatus").textContent = "Google sign-in is still loading. Try again in a moment."; return; }
+    document.getElementById("signinGateStatus").textContent = "Opening Google sign-in…";
+    var hint = localStorage.getItem(DRIVE_ACCOUNT_HINT_KEY);
+    driveTokenClient.requestAccessToken(hint ? { prompt: "", hint: hint } : { prompt: "consent" });
+  });
+
+  // Called once a token arrives while the sign-in screen is up: load the Drive
+  // copy (or send up a save that didn't make it), then open the app.
+  function finishSignIn(){
+    document.getElementById("signinGateStatus").textContent = "Loading your data from Drive…";
+    var after = function(ok){
+      if(ok){
+        updateSyncUI(true, false); setLastSyncedNow();
+        hideGate();
+        if(typeof currentPageId !== "undefined") showPage(currentPageId);
+      } else {
+        showGate("Couldn't load your data from Google Drive. Check your internet connection and try again.", true, "");
+        document.getElementById("signinGateBtn").textContent = "Try again";
+      }
+    };
+    if(localStorage.getItem(PENDING_PUSH_KEY) === "1") pushToDrive(after);
+    else pullFromDrive(after);
+  }
+
+  // Renew the token a few minutes before Google's one-hour expiry, quietly.
+  function scheduleTokenRefresh(expiresInSec){
+    if(driveRefreshTimer) clearTimeout(driveRefreshTimer);
+    var ms = Math.max(60, (parseInt(expiresInSec, 10) || 3600) - 300) * 1000;
+    driveRefreshTimer = setTimeout(function(){
+      if(!driveTokenClient) return;
+      silentRefresh = true;
+      var hint = localStorage.getItem(DRIVE_ACCOUNT_HINT_KEY);
+      driveTokenClient.requestAccessToken(hint ? { prompt: "", hint: hint } : { prompt: "" });
+    }, ms);
+  }
+
+  // Token rejected by Google (expired or revoked): lock the app behind the sign-in screen.
+  function handleSignInLost(){
+    driveAccessToken = null;
+    updateSyncUI(false, false);
+    showGate("Your Google sign-in has expired. Sign in again to continue. Nothing you saved is lost.", true, "");
+    document.getElementById("signinGateBtn").textContent = "Sign in with Google";
+  }
 
   function updateSyncUI(connected, syncing){
     var pill = document.getElementById("syncStatus");
@@ -1166,6 +1250,9 @@
   function initGoogleDrive(){
     if(!window.google || !google.accounts || !google.accounts.oauth2){
       // Google script hasn't loaded yet — retry shortly.
+      initGoogleDrive.tries = (initGoogleDrive.tries || 0) + 1;
+      if(initGoogleDrive.tries === 20) document.getElementById("signinGateStatus").textContent =
+        "Can't reach Google. Check your internet connection.";
       setTimeout(initGoogleDrive, 400);
       return;
     }
@@ -1173,16 +1260,30 @@
       client_id: DRIVE_CLIENT_ID,
       scope: DRIVE_SCOPE,
       callback: function(resp){
+        var wasSilent = silentRefresh; silentRefresh = false;
         if(resp && resp.access_token){
           driveAccessToken = resp.access_token;
           localStorage.setItem(DRIVE_CONNECTED_KEY, "true");
-          updateSyncUI(true, true);
+          scheduleTokenRefresh(resp.expires_in);
           fetchAndStoreAccountHint();
-          pullFromDrive(function(){ updateSyncUI(true, false); setLastSyncedNow(); });
+          if(wasSilent && !gateIsOpen()){
+            // Background renewal: keep working, just send up anything that failed.
+            if(localStorage.getItem(PENDING_PUSH_KEY) === "1") pushToDrive(function(){ updateSyncUI(true, false); });
+            return;
+          }
+          updateSyncUI(true, true);
+          finishSignIn();
+        } else if(wasSilent){
+          handleSignInLost();
+        } else {
+          showGate(null, true, "Sign-in didn't finish. Try again.");
         }
       },
       error_callback: function(){
+        var wasSilent = silentRefresh; silentRefresh = false;
         updateSyncUI(false, false);
+        if(wasSilent) handleSignInLost();
+        else showGate(null, true, "");
       }
     });
 
@@ -1193,7 +1294,12 @@
     }
     if(localStorage.getItem(DRIVE_CONNECTED_KEY) === "true"){
       var savedHint = localStorage.getItem(DRIVE_ACCOUNT_HINT_KEY);
+      showGate(null, false, "Signing you in…");
       driveTokenClient.requestAccessToken(savedHint ? { prompt: "", hint: savedHint } : { prompt: "" });
+      // If the quiet sign-in doesn't come back, offer the button.
+      setTimeout(function(){ if(gateIsOpen() && !driveAccessToken) showGate(null, true, ""); }, 5000);
+    } else {
+      showGate(null, true, "");
     }
   }
 
@@ -1207,6 +1313,7 @@
   }
 
   document.getElementById("driveConnectBtn").addEventListener("click", function(){
+    // Only reachable if the app is open without a token; the sign-in screen normally covers this.
     if(!driveTokenClient){ alert("Google sign-in is still loading — try again in a moment."); return; }
     driveTokenClient.requestAccessToken({ prompt: "consent" });
   });
@@ -1219,7 +1326,9 @@
     driveFileId = null;
     localStorage.removeItem(DRIVE_CONNECTED_KEY);
     localStorage.removeItem(DRIVE_ACCOUNT_HINT_KEY);
+    if(driveRefreshTimer) clearTimeout(driveRefreshTimer);
     updateSyncUI(false, false);
+    showGate("You're signed out. Sign in with Google to open your data again.", true, "");
   });
 
   document.getElementById("driveSyncNowBtn").addEventListener("click", function(){
@@ -1232,30 +1341,38 @@
     options = options || {};
     options.headers = options.headers || {};
     options.headers["Authorization"] = "Bearer " + driveAccessToken;
-    return fetch(url, options);
+    return fetch(url, options).then(function(r){
+      if(r.status === 401){
+        handleSignInLost();
+        throw new Error("Google sign-in expired");
+      }
+      return r;
+    });
   }
 
   function findDriveFile(callback){
     var url = "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name)&q=" +
       encodeURIComponent("name='" + DRIVE_FILE_NAME + "' or name='" + DRIVE_LEGACY_FILE_NAME + "'");
-    driveApiFetch(url).then(function(r){ return r.json(); }).then(function(data){
+    driveApiFetch(url).then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function(data){
       if(data.files && data.files.length > 0){
         var exact = data.files.filter(function(f){ return f.name === DRIVE_FILE_NAME; })[0];
         driveFileId = (exact || data.files[0]).id;
       }
-      callback();
-    }).catch(function(e){ console.error("Drive lookup failed", e); callback(); });
+      callback(true);
+    }).catch(function(e){ console.error("Drive lookup failed", e); callback(false); });
   }
 
+  // done(ok): ok is false when Drive couldn't be read.
   function pullFromDrive(done){
-    findDriveFile(function(){
+    findDriveFile(function(found){
+      if(!found){ if(done) done(false); return; }
       if(!driveFileId){
         // No file yet on Drive — push what we have locally to create it.
         pushToDrive(done);
         return;
       }
       driveApiFetch("https://www.googleapis.com/drive/v3/files/" + driveFileId + "?alt=media")
-        .then(function(r){ return r.json(); })
+        .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
         .then(function(remote){
           if(remote && remote.goals){
             if(!remote.settings) remote.settings = {};
@@ -1274,14 +1391,14 @@
             openGoalId = null;
             render();
           }
-          if(done) done();
+          if(done) done(true);
         })
-        .catch(function(e){ console.error("Drive pull failed", e); if(done) done(); });
+        .catch(function(e){ console.error("Drive pull failed", e); if(done) done(false); });
     });
   }
 
   function pushToDrive(done){
-    if(!driveAccessToken) return;
+    if(!driveAccessToken){ if(!gateIsOpen()) localStorage.setItem(PENDING_PUSH_KEY, "1"); if(done) done(false); return; }
     var payload = JSON.stringify(state);
     var metadata = { name: DRIVE_FILE_NAME, parents: driveFileId ? undefined : ["appDataFolder"] };
     var boundary = "trajectory_boundary";
@@ -1300,21 +1417,29 @@
       method: method,
       headers: { "Content-Type": "multipart/related; boundary=" + boundary },
       body: body
-    }).then(function(r){ return r.json(); })
+    }).then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function(result){
         if(result.id) driveFileId = result.id;
-        if(done) done();
+        localStorage.removeItem(PENDING_PUSH_KEY);
+        if(done) done(true);
         setLastSyncedNow();
       })
-      .catch(function(e){ console.error("Drive push failed", e); if(done) done(); });
+      .catch(function(e){
+        console.error("Drive push failed", e);
+        localStorage.setItem(PENDING_PUSH_KEY, "1");
+        if(done) done(false);
+      });
   }
 
   function scheduleDrivePush(){
-    if(!driveAccessToken || isApplyingRemoteState) return;
+    if(isApplyingRemoteState) return;
+    // While the sign-in screen is up nobody can edit, so a save then is only the app
+    // tidying its own data on load; don't let that overwrite Drive at sign-in.
+    if(!driveAccessToken){ if(!gateIsOpen()) localStorage.setItem(PENDING_PUSH_KEY, "1"); return; }
     if(drivePushTimer) clearTimeout(drivePushTimer);
     updateSyncUI(true, true);
     drivePushTimer = setTimeout(function(){
-      pushToDrive(function(){ updateSyncUI(true, false); });
+      pushToDrive(function(ok){ if(driveAccessToken) updateSyncUI(true, false); if(!ok && driveAccessToken) document.getElementById("syncStatus").textContent = "Sync failed, will retry"; });
     }, 1500);
   }
 
