@@ -688,6 +688,48 @@
     background:var(--text);color:#fff;border-radius:999px;padding:5px 12px;opacity:0;transition:opacity .2s ease;pointer-events:none;white-space:nowrap;}
   #ptrMsg.show{opacity:.92;}
 
+  /* Compact pages */
+  .fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom, 0px) + 20px);z-index:45;width:56px;height:56px;border-radius:18px;
+    background:var(--teal);color:#fff;border:none;box-shadow:0 8px 22px rgba(11,127,108,0.38);display:flex;align-items:center;justify-content:center;}
+  .fab:hover{background:var(--teal-dark);}
+  .fab svg.ic{width:26px;height:26px;stroke-width:2.2;}
+  body.settings-open .fab{display:none;}
+  .app{padding-bottom:96px;}
+  header.top{flex-wrap:nowrap !important;}
+  header.top .title-block{flex:1 1 auto !important;}
+  header.top .top-actions{flex:none !important;flex-wrap:nowrap;}
+  header.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #dashboard{grid-template-columns:repeat(4,1fr) !important;gap:6px !important;margin-bottom:10px !important;}
+  #dashboard .stat{padding:7px 8px;border-radius:10px;text-align:center;}
+  #dashboard .stat .num{font-size:18px;}
+  #dashboard .stat .label{font-size:10.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .upc-fold{padding:10px 14px;margin-bottom:14px;}
+  .upc-fold summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;}
+  .upc-fold summary::-webkit-details-marker{display:none;}
+  .upc-fold summary h3{margin:0 !important;}
+  .upc-fold .fold-chev{margin-left:auto;color:var(--text-faint);transition:transform .15s ease;}
+  .upc-fold[open] .fold-chev{transform:rotate(90deg);}
+  .upc-fold[open] summary{margin-bottom:8px;}
+  .goal{margin-bottom:7px;border-radius:12px;}
+  .goal-head{padding:8px 10px 8px 12px;gap:8px;align-items:center;}
+  .goal-head .chev{margin-top:0;}
+  .goal-row1{display:flex;align-items:center;gap:8px;min-width:0;}
+  .goal-row1 .goal-title{flex:1;min-width:0;}
+  .goal-row1 .pill{flex:none;font-size:10.5px;padding:1px 7px;}
+  .goal-title{font-size:14.5px;line-height:1.35;}
+  .goal-head-controls{margin-top:2px;gap:8px;flex-wrap:nowrap;}
+  .goal-meta{font-size:11.5px;gap:8px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;}
+  .progress-wrap{width:84px;display:flex;align-items:center;gap:5px;}
+  .progress-wrap .progress-track{flex:1;height:5px;}
+  .progress-pct{margin-top:0;font-size:10.5px;width:28px;}
+  .goal-actions .btn-icon{padding:3px 5px;}
+  .goal-actions svg.ic{width:15px;height:15px;}
+  .goal-sec-head{margin:4px 0 8px;}
+  @media (max-width:640px){
+    .goal-meta{flex-direction:row !important;align-items:center !important;}
+    .progress-wrap{width:74px;}
+  }
+
   /* Add event */
   .ce-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
   .ce-row > *{flex:1;min-width:0;}
@@ -877,27 +919,25 @@
     <button class="back-btn" data-nav="page-home" aria-label="Back to Home" title="Home"><svg class="ic"><use href="#i-back"/></svg></button>
     <div class="title-block">
       <h1>Goals</h1>
-      <div class="tagline">Your goals, broken down and on track.</div>
     </div>
     <div class="top-actions">
       <button class="btn btn-ghost btn-sm icon-only" data-guide="goals" title="Help" aria-label="Help"><svg class="ic"><use href="#i-help"/></svg></button>
-      <button class="btn btn-primary" id="newGoalBtn">+ New goal</button>
+      <button class="fab" id="newGoalBtn" title="New goal" aria-label="New goal"><svg class="ic"><use href="#i-plus"/></svg></button>
     </div>
   </header>
 
   <div class="dashboard" id="dashboard"></div>
 
-  <div class="upcoming">
-    <h3>Upcoming deadlines</h3>
+  <details class="upcoming upc-fold">
+    <summary><h3>Upcoming deadlines</h3><span class="pill muted" id="upcomingCount"></span><span class="fold-chev">▸</span></summary>
     <div id="upcomingList"></div>
-  </div>
+  </details>
 
   <div id="goalList">
     <div class="goal-sec-head">
       <h2>To do</h2>
       <span class="pill muted" id="todoCount"></span>
     </div>
-    <div class="goal-sec-hint">Every goal that isn't finished, in date order. Open a goal to see its tasks.</div>
     <div id="todoGoals"></div>
 
     <div class="goal-sec-head" style="margin-top:30px;">
@@ -930,11 +970,10 @@
     <button class="back-btn" data-nav="page-home" aria-label="Back to Home" title="Home"><svg class="ic"><use href="#i-back"/></svg></button>
     <div class="title-block">
       <h1>Routines</h1>
-      <div class="tagline">Recurring tasks you keep coming back to.</div>
     </div>
     <div class="top-actions">
       <button class="btn btn-ghost btn-sm icon-only" data-guide="routines" title="Help" aria-label="Help"><svg class="ic"><use href="#i-help"/></svg></button>
-      <button class="btn btn-primary" id="newRoutineBtn">+ New routine</button>
+      <button class="fab" id="newRoutineBtn" title="New routine" aria-label="New routine"><svg class="ic"><use href="#i-plus"/></svg></button>
     </div>
   </header>
 
@@ -954,12 +993,11 @@
     <button class="back-btn" data-nav="page-home" aria-label="Back to Home" title="Home"><svg class="ic"><use href="#i-back"/></svg></button>
     <div class="title-block">
       <h1>Calendar</h1>
-      <div class="tagline">Your events from Google Calendar, with alarms.</div>
     </div>
     <div class="top-actions">
       <button class="btn btn-ghost btn-sm icon-only" data-guide="calendar" title="Help" aria-label="Help"><svg class="ic"><use href="#i-help"/></svg></button>
       <button class="btn btn-ghost btn-sm icon-only" id="calRefreshBtn" title="Refresh now" aria-label="Refresh"><svg class="ic"><use href="#i-refresh"/></svg></button>
-      <button class="btn btn-primary btn-sm" data-cal-add><svg class="ic"><use href="#i-plus"/></svg>Event</button>
+      <button class="fab" data-cal-add title="Add event" aria-label="Add event"><svg class="ic"><use href="#i-plus"/></svg></button>
     </div>
   </header>
   <div class="cal-refresh-note"><svg class="ic"><use href="#i-info"/></svg><span>Updates by itself on open, every 5 min and when you return. Tap <svg class="ic"><use href="#i-refresh"/></svg> only to see a change instantly.<span class="native-only"> Phone alarms follow within 15 min.</span></span></div>
@@ -990,11 +1028,10 @@
     <button class="back-btn" data-nav="page-home" aria-label="Back to Home" title="Home"><svg class="ic"><use href="#i-back"/></svg></button>
     <div class="title-block">
       <h1>Financials</h1>
-      <div class="tagline">All your personal liquid cash, in one place.</div>
     </div>
     <div class="top-actions">
       <button class="btn btn-ghost btn-sm icon-only" data-guide="finance" title="Help" aria-label="Help"><svg class="ic"><use href="#i-help"/></svg></button>
-      <button class="btn btn-primary" id="addTxnBtn">+ Add transaction</button>
+      <button class="fab" id="addTxnBtn" title="Add transaction" aria-label="Add transaction"><svg class="ic"><use href="#i-plus"/></svg></button>
     </div>
   </header>
 
@@ -1357,7 +1394,7 @@
 
         <h4 id="cal-add">Adding events</h4>
         <ol>
-          <li>Tap <b>+ Add event</b> at the top, or pick a date and tap <b>+ Add on this day</b>.</li>
+          <li>Tap the round <b>+</b> at the bottom right, or pick a date and tap <b>+ Add</b> next to it.</li>
           <li>Choose the <b>Account</b> and the <b>Calendar</b> it goes into. Only calendars you own are listed. The app remembers the last account you used.</li>
           <li>Fill in what you need: title, start and end (or <b>All day</b>), <b>Repeat</b> (daily, weekly, every 2 weeks, monthly, yearly, every weekday, with an optional end date), <b>Notifications</b>, location, description and colour.</li>
           <li><b>More options</b> has guests (with email invitations), a Google Meet link, Busy/Free and privacy.</li>
@@ -1456,10 +1493,10 @@
         <h3>Goals</h3>
         <button class="btn btn-sm btn-ghost" data-guide-nav="page-goals">Open the Goals page →</button>
         <ul>
-          <li><b>+ New goal:</b> give it a title, priority (high, medium or low), a deadline and notes.</li>
+          <li><b>+</b> (round button, bottom right): give it a title, priority (high, medium or low), a deadline and notes.</li>
           <li>Tap a goal to open it and add <b>subtasks</b>, each with its own deadline. Drag subtasks to reorder them.</li>
           <li><b>Progress</b> is the average of the subtasks (a done subtask counts as 100%). A goal without subtasks has a slider to set its progress by hand.</li>
-          <li>The page has three parts: <b>Upcoming deadlines</b> (the next 6 dates), <b>To do</b> (every unfinished goal in one list, in date order, each with the date it is next due: its own deadline or an unfinished task's, whichever is first) and <b>All goals</b> (every goal month by month, with "x of y done" per month).</li>
+          <li>The page has three parts: <b>Upcoming deadlines</b> (the next 6 dates; tap it to open), <b>To do</b> (every unfinished goal in one list, in date order, each with the date it is next due: its own deadline or an unfinished task's, whichever is first) and <b>All goals</b> (every goal month by month, with "x of y done" per month).</li>
           <li>In All goals, tap <b>All</b>, <b>Not done</b> or <b>Done</b> to filter, and change the order by month, priority, progress or date added.</li>
           <li>Items due within the warning time (Settings, default 48 hours) are marked urgent, and the app can beep and notify you.</li>
         </ul>
@@ -1469,7 +1506,7 @@
         <h3>Routines</h3>
         <button class="btn btn-sm btn-ghost" data-guide-nav="page-routines">Open the Routines page →</button>
         <ul>
-          <li><b>+ New routine:</b> name it and choose <b>Daily</b>, <b>Weekly</b> or <b>Monthly</b>.</li>
+          <li><b>+</b> (bottom right): name it and choose <b>Daily</b>, <b>Weekly</b> or <b>Monthly</b>.</li>
           <li><b>Frequency</b> means every N periods: Weekly with 2 means every second week.</li>
           <li>An end date is optional.</li>
           <li>Tick a routine when it's done for the current period. Weeks start on Sunday.</li>
@@ -1482,7 +1519,7 @@
         <button class="btn btn-sm btn-ghost" data-guide-nav="page-financials">Open the Financials page →</button>
         <ul>
           <li><b>Starting balances:</b> what you had in each place (bank, cash…) when you started.</li>
-          <li><b>+ Add transaction:</b> amount, came in or went out, mode (UPI, Cash, Credit Card, Other bank transfer), category and date. The page shows your current balance.</li>
+          <li><b>+</b> (bottom right) adds a transaction: amount, came in or went out, mode (UPI, Cash, Credit Card, Other bank transfer), category and date. The page shows your current balance.</li>
           <li><b>Categories</b> are edited in Settings → Finances. Deleting a category never changes existing transactions.</li>
           <li><b>Import</b> (Settings → Finances): a .json or .csv file with date, description, amount, direction, mode and category. Rows that already exist are skipped.</li>
           <li><b>⬇ Export PDF:</b> all transactions, a date range, a month range or one category. Choose "Save as PDF" in the print window.</li>
@@ -2376,6 +2413,7 @@
     });
     items.sort(function(a,b){ return new Date(a.deadline) - new Date(b.deadline); });
     items = items.slice(0,6);
+    document.getElementById("upcomingCount").textContent = items.length;
 
     var el = document.getElementById("upcomingList");
     if(items.length === 0){
@@ -2463,14 +2501,7 @@
             label = new Date(d + "T00:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
             if(g.deadline && d !== g.deadline) label += " · next task due";
           }
-          // Colour by urgency: red overdue, amber due within the warning time (Settings), teal otherwise.
-          var u = urgencyOf(d), note = "";
-          if(d){
-            var h = hoursUntil(d), days = Math.ceil(Math.abs(h) / 24);
-            note = h < 0 ? "overdue by " + days + (days === 1 ? " day" : " days")
-              : (days <= 1 ? "due today or tomorrow" : "due in " + days + " days");
-          }
-          return '<div class="todo-date ' + u + '">' + label + (note ? ' · ' + note : '') + '</div>' + renderGoalCard(g, "todo");
+          return renderGoalCard(g, "todo"); // the card's coloured pill shows the date and how far off it is
         }).join("");
 
     // All goals: filter, then month groups (or the chosen sort)
@@ -2509,10 +2540,13 @@
     var subCount = (g.subtasks||[]).length;
     var subDoneCount = (g.subtasks||[]).filter(function(s){return s.done;}).length;
 
+    // In To do the date is when the goal is next due: its own deadline or an unfinished task's, if sooner.
+    var due = (sec === "todo") ? goalNextDue(g) : g.deadline;
+    if(due !== g.deadline) u = urgencyOf(due);
     var pillHtml = "";
-    if(g.deadline && !done){
+    if(due && !done){
       var pillCls = u === "overdue" ? "overdue" : (u === "urgent" ? "urgent" : "ok");
-      pillHtml = '<span class="pill '+pillCls+'">'+formatDeadline(g.deadline)+'</span>';
+      pillHtml = '<span class="pill '+pillCls+'" title="'+(due !== g.deadline ? "Next task due" : "Deadline")+'">'+formatDeadline(due)+'</span>';
     }
 
     var subtasksHtml = (g.subtasks||[]).map(function(s){ return renderSubtask(g, s); }).join("");
@@ -2532,12 +2566,12 @@
       '<div class="goal-head" data-action="toggle-open" data-goal="'+g.id+'" data-sec="'+(sec || "todo")+'">' +
         '<span class="chev">▶</span>' +
         '<div class="goal-title-wrap">' +
-          '<p class="goal-title '+(done?"done":"")+'">'+escapeHtml(g.title)+'</p>' +
+          '<div class="goal-row1"><p class="goal-title '+(done?"done":"")+'">'+escapeHtml(g.title)+'</p>' +
+            (pillHtml ? pillHtml : (done ? '<span class="pill ok">Done</span>' : '')) + '</div>' +
           '<div class="goal-head-controls">' +
             '<div class="goal-meta">' +
-              '<span style="text-transform:capitalize;">'+g.priority+' priority</span>' +
-              (subCount > 0 ? '<span>'+subDoneCount+'/'+subCount+' subtasks</span>' : '') +
-              (pillHtml ? pillHtml : (done ? '<span class="pill ok">Done</span>' : '')) +
+              '<span style="text-transform:capitalize;">'+g.priority+'</span>' +
+              (subCount > 0 ? '<span>'+subDoneCount+'/'+subCount+' tasks</span>' : '') +
             '</div>' +
             '<div class="progress-wrap">' +
               '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%;"></div></div>' +
@@ -2923,7 +2957,7 @@
 
 
   // Must match CACHE_NAME in sw.js; bump both on every change so pull-to-refresh sees new versions.
-  var APP_VERSION = "personal-assistant-shell-v14";
+  var APP_VERSION = "personal-assistant-shell-v15";
 
   // ---------- Pull down to refresh ----------
   // Pulling down at the top of any page: loads a newer version of the app if one is published,
