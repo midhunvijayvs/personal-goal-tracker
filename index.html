@@ -14,7 +14,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   :root{
@@ -61,12 +61,11 @@
     gap:12px;
   }
   header.top h1{
-    font-family:'Fraunces',serif;
+    font-family:'Poppins',sans-serif;
     font-weight:600;
-    font-style:italic;
-    font-size:30px;
+    font-size:28px;
     margin:0;
-    letter-spacing:0.2px;
+    letter-spacing:-0.3px;
   }
   header.top .tagline{
     color:var(--text-dim);
@@ -127,7 +126,7 @@
     padding:16px 18px;
   }
   .stat .num{
-    font-family:'Fraunces',serif;
+    font-family:'Poppins',sans-serif;
     font-size:28px;
     font-weight:600;
     line-height:1;
@@ -230,7 +229,7 @@
   .goal.open .chev{transform:rotate(90deg);}
   .goal-title-wrap{flex:1;min-width:0;}
   .goal-title{
-    font-family:'Fraunces',serif;
+    font-family:'Poppins',sans-serif;
     font-size:17px;
     font-weight:600;
     margin:0;
@@ -337,8 +336,8 @@
   .subtask.dragging{opacity:0.45;}
 
   .month-group-title{
-    font-family:'Fraunces',serif;
-    font-style:italic;
+    font-family:'Poppins',sans-serif;
+    font-weight:500;
     font-size:14.5px;
     color:var(--text-dim);
     margin:22px 0 10px;
@@ -379,7 +378,7 @@
   }
   .nav-card:hover{background:var(--panel-hover);}
   .nav-card .nav-icon{font-size:22px;}
-  .nav-card .nav-label{font-family:'Fraunces',serif;font-size:16px;font-weight:600;margin-top:8px;}
+  .nav-card .nav-label{font-family:'Poppins',sans-serif;font-size:16px;font-weight:600;margin-top:8px;}
 
   .app-footer{
     text-align:center;
@@ -445,8 +444,8 @@
     color:var(--text-dim);
   }
   .empty-state .big{
-    font-family:'Fraunces',serif;
-    font-style:italic;
+    font-family:'Poppins',sans-serif;
+    font-weight:500;
     font-size:20px;
     color:var(--text);
     margin-bottom:6px;
@@ -463,7 +462,7 @@
   }
   #signinGate.hidden{display:none;}
   #signinGate img{width:84px;height:84px;border-radius:20px;margin-bottom:18px;}
-  #signinGate h1{font-family:'Fraunces',serif;font-weight:600;font-size:26px;margin:0 0 8px;}
+  #signinGate h1{font-family:'Poppins',sans-serif;font-weight:600;font-size:26px;margin:0 0 8px;}
   #signinGate p{color:var(--text-dim);font-size:14px;line-height:1.6;max-width:320px;margin:0 0 22px;}
   #signinGate .btn{font-size:15px;padding:12px 22px;}
   #signinGateStatus{color:var(--text-faint);font-size:12.5px;margin-top:16px;min-height:18px;}
@@ -487,7 +486,7 @@
     overflow-y:auto;
   }
   .modal h2{
-    font-family:'Fraunces',serif;
+    font-family:'Poppins',sans-serif;
     font-weight:600;
     font-size:19px;
     margin:0 0 16px;
@@ -499,7 +498,7 @@
     color:var(--text-dim);
     margin-bottom:5px;
   }
-  .field input[type=text], .field input[type=date], .field input[type=month], .field input[type=number], .field select, .field textarea{
+  .field input[type=text], .field input[type=time], .field input[type=email], .field input[type=date], .field input[type=month], .field input[type=number], .field select, .field textarea{
     width:100%;
     background:var(--panel-light);
     border:1px solid var(--border);
@@ -521,7 +520,7 @@
 
   /* Calendar page */
   .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 12px;}
-  .cal-head .cal-month{font-family:'Fraunces',serif;font-size:19px;font-weight:600;}
+  .cal-head .cal-month{font-family:'Poppins',sans-serif;font-size:19px;font-weight:600;}
   .cal-head .cal-nav{display:flex;gap:6px;}
   .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
   .cal-dow{font-size:11px;color:var(--text-faint);text-align:center;padding:2px 0 4px;}
@@ -564,6 +563,21 @@
   .cal-refresh-note b{color:var(--text-dim);font-weight:600;}
   body.is-native .cal-refresh-note .native-only{display:inline !important;}
   @media (max-width:600px){ .cal-refresh-note{text-align:left;} }
+  .top-actions .btn{white-space:nowrap;}
+  /* Add event */
+  .ce-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+  .ce-row > *{flex:1;min-width:0;}
+  .ce-check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-dim);margin:2px 0 12px;cursor:pointer;}
+  .ce-check input{width:16px;height:16px;accent-color:var(--teal);}
+  .ce-rem{display:flex;gap:6px;align-items:center;margin-bottom:6px;}
+  .ce-rem input{width:70px !important;flex:none;}
+  .ce-rem select{flex:1;}
+  .ce-rem button{flex:none;}
+  .ce-colors{display:flex;flex-wrap:wrap;gap:8px;}
+  .ce-colors button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;font-size:10px;color:#fff;}
+  .ce-colors button.on{border-color:var(--text);box-shadow:0 0 0 2px var(--panel) inset;}
+  .ce-more{font-size:12.5px;color:var(--teal);cursor:pointer;margin:2px 0 12px;display:inline-block;}
+
   /* User guide */
   .guide-modal{max-width:760px;height:calc(100vh - 40px);display:flex;flex-direction:column;padding:18px 18px 0;overflow:hidden;}
   .guide-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
@@ -574,7 +588,7 @@
   .guide-body{overflow-y:auto;flex:1;padding:6px 2px 24px;font-size:13.5px;line-height:1.65;color:var(--text-dim);}
   .guide-body section{display:none;}
   .guide-body section.on{display:block;}
-  .guide-body h3{font-family:'Fraunces',serif;font-size:20px;color:var(--text);margin:10px 0 8px;}
+  .guide-body h3{font-family:'Poppins',sans-serif;font-size:20px;color:var(--text);margin:10px 0 8px;}
   .guide-body h4{color:var(--text);font-size:14.5px;margin:18px 0 6px;scroll-margin-top:8px;}
   .guide-body b{color:var(--text);font-weight:600;}
   .guide-body ul,.guide-body ol{padding-left:20px;margin:6px 0;}
@@ -613,7 +627,7 @@
   .routine-report h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;}
   .routine-report .rr-freq{font-weight:400;color:var(--text-faint);}
   .rr-counts{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--text-dim);margin-bottom:8px;}
-  .rr-counts b{font-family:'Fraunces',serif;font-size:15px;margin-right:3px;}
+  .rr-counts b{font-family:'Poppins',sans-serif;font-size:15px;margin-right:3px;}
   .rr-plot{width:100%;height:auto;display:block;}
   .rr-legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:11.5px;color:var(--text-dim);margin-bottom:14px;}
   .rr-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px;}
@@ -669,7 +683,7 @@
     body{background:#fff !important;}
   }
   #printReport{color:#111;font-family:Inter, "Noto Sans Malayalam", sans-serif;font-size:11px;background:#fff;}
-  #printReport h1{font-family:'Fraunces',serif;font-size:20px;margin:0 0 2px;}
+  #printReport h1{font-family:'Poppins',sans-serif;font-size:20px;margin:0 0 2px;}
   #printReport .pr-sub{color:#555;margin-bottom:12px;}
   #printReport .pr-sum{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 14px;padding:8px 10px;border:1px solid #ccc;border-radius:6px;}
   #printReport .pr-sum b{display:block;font-size:14px;}
@@ -804,6 +818,7 @@
       <button class="btn btn-ghost btn-sm" data-nav="page-home">← Home</button>
       <button class="btn btn-ghost btn-sm help-btn" data-guide="calendar" title="Help">?</button>
       <button class="btn btn-ghost btn-sm" id="calRefreshBtn" title="Reload events">⟳ Refresh</button>
+      <button class="btn btn-primary btn-sm" data-cal-add>+ Add event</button>
     </div>
   </header>
   <div class="cal-refresh-note">ⓘ Events update by themselves when you open the app, every 5 minutes, and when you come back to it. You don't need to tap <b>⟳ Refresh</b>; use it only to see a change you just made right away.<span class="native-only"> Phone alarms follow changes within 15 minutes, or at once when you open the app.</span></div>
@@ -820,7 +835,10 @@
   <div class="cal-status" id="calStatus"></div>
 
   <div class="upcoming">
-    <h3 id="calDayLabel"></h3>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+      <h3 id="calDayLabel" style="margin:0;"></h3>
+      <button class="btn btn-ghost btn-sm" data-cal-add data-cal-add-day>+ Add on this day</button>
+    </div>
     <div id="calDayList"></div>
   </div>
 </div>
@@ -866,7 +884,7 @@
 
   <div class="controls">
     <button class="btn-icon" id="reportPrevMonth" title="Previous month">◀</button>
-    <div id="reportMonthLabel" style="font-family:'Fraunces',serif;font-size:16px;flex:1;text-align:center;"></div>
+    <div id="reportMonthLabel" style="font-family:'Poppins',sans-serif;font-size:16px;flex:1;text-align:center;"></div>
     <button class="btn-icon" id="reportNextMonth" title="Next month">▶</button>
   </div>
 
@@ -1179,8 +1197,8 @@
 
       <section data-gsec="calendar">
         <h3>Calendar</h3>
-        <div class="guide-toc">Jump to: <a data-gjump="cal-connect">Connect accounts</a> · <a data-gjump="cal-what">What's shown</a> · <a data-gjump="cal-colours">Colours</a> · <a data-gjump="cal-refresh">Refreshing</a> · <a data-gjump="cal-add">Adding events</a></div>
-        <p>The Calendar page shows events from all your connected Google accounts together. <b>Google Calendar is the source:</b> the app only reads it and never changes it.</p>
+        <div class="guide-toc">Jump to: <a data-gjump="cal-connect">Connect accounts</a> · <a data-gjump="cal-add">Adding events</a> · <a data-gjump="cal-what">What's shown</a> · <a data-gjump="cal-colours">Colours</a> · <a data-gjump="cal-refresh">Refreshing</a></div>
+        <p>The Calendar page shows events from all your connected Google accounts together. <b>Google Calendar is the source:</b> events you add here are saved straight into Google Calendar, and the app never changes or deletes existing events.</p>
         <button class="btn btn-sm btn-ghost" data-guide-nav="page-calendar">Open the Calendar page →</button>
 
         <h4 id="cal-connect">Connecting accounts</h4>
@@ -1193,6 +1211,21 @@
           <li><b>On the phone</b>, every account must also be added under <b>Android Settings → Accounts</b>, or the app can't read its calendar.</li>
           <li>The account list is saved with your data, so it's the same on the website and the phone.</li>
           <li><b>Disconnect</b> (in Settings) removes that account's events and alarms from the app. Google Calendar isn't changed.</li>
+        </ul>
+
+        <h4 id="cal-add">Adding events</h4>
+        <ol>
+          <li>Tap <b>+ Add event</b> at the top, or pick a date and tap <b>+ Add on this day</b>.</li>
+          <li>Choose the <b>Account</b> and the <b>Calendar</b> it goes into. Only calendars you own are listed. The app remembers the last account you used.</li>
+          <li>Fill in what you need: title, start and end (or <b>All day</b>), <b>Repeat</b> (daily, weekly, every 2 weeks, monthly, yearly, every weekday, with an optional end date), <b>Notifications</b>, location, description and colour.</li>
+          <li><b>More options</b> has guests (with email invitations), a Google Meet link, Busy/Free and privacy.</li>
+          <li>Tap <b>Save to Google Calendar</b>. It appears here right away and in Google Calendar on all your devices.</li>
+        </ol>
+        <ul>
+          <li>The first time you add an event to an account, Google asks you to allow "See, edit, share and delete all your calendar events". Tap <b>Allow</b>. If Google shows "Google hasn't verified this app", tap <b>Advanced → Go to Personal Assistant</b>; it's your own app.</li>
+          <li>Each notification you set becomes a phone alarm. Remove all of them and the alarm uses the default from Settings.</li>
+          <li>To <b>change or delete</b> an event, tap it and choose <b>Open in Google Calendar</b>. The change shows here automatically, and the phone's alarms follow it.</li>
+          <li>Google Tasks aren't supported yet; use events.</li>
         </ul>
 
         <h4 id="cal-what">What's shown</h4>
@@ -1217,8 +1250,7 @@
           <li>If an account shows <b>"Needs sign-in · Sign in"</b>, tap it and sign in again. <b>"Couldn't load"</b> usually means no internet, or Google blocked the account (e.g. a suspended Workspace account).</li>
         </ul>
 
-        <h4 id="cal-add">Adding and changing events</h4>
-        <p>Add, move or delete events in the <b>Google Calendar</b> app or website. The change shows here automatically, and the phone's alarms follow it (see <a data-gtab-link="alarms">Alarms</a>).</p>
+
       </section>
 
       <section data-gsec="alarms">
@@ -1333,7 +1365,7 @@
           <li><b>Sound alerts</b> and <b>Warn when deadline is within</b> control goal deadline warnings.</li>
           <li><b>Calendar:</b> connected accounts, the default alarm time, the snooze length, and (in the Android app) the permissions check and the test alarm.</li>
           <li><b>Finances:</b> categories and import.</li>
-          <li><b>Clear all data</b> deletes all goals, routines and money records on this device <i>and</i> in Drive. It can't be undone. Calendar accounts and settings are kept.</li>
+          <li><b>Clear all data</b> deletes all goals, routines and money records on this device <i>and</i> in Drive. It can't be undone. Calendar accounts and settings are kept. To make it hard to do by accident (or by someone else), it asks you to type <b>clear all data</b> and answer two safety questions: your birthday (DD-MM-YYYY) and a question you chose. The first time, it asks you to set those two questions. <b>Change questions</b> in that window changes them, after you answer the current ones.</li>
         </ul>
         <h4>How sync works</h4>
         <ul>
@@ -1366,6 +1398,102 @@
           <li>Changes to the phone alarms themselves need the newest APK from the release link in <a data-gtab-link="start">Getting started</a>.</li>
         </ul>
       </section>
+    </div>
+  </div>
+</div>
+
+<!-- Add a calendar event to any connected Google account -->
+<div class="overlay" id="calAddOverlay" style="z-index:60;">
+  <div class="modal" style="max-width:480px;">
+    <h2>New event</h2>
+    <div class="field"><input type="text" id="ceTitle" placeholder="Add title" style="font-size:16px;"></div>
+    <div class="field-row">
+      <div class="field"><label>Account</label><select id="ceAccount"></select></div>
+      <div class="field"><label>Calendar</label><select id="ceCalendar"><option>Loading…</option></select></div>
+    </div>
+    <label class="ce-check"><input type="checkbox" id="ceAllDay"> All day</label>
+    <div class="field-row">
+      <div class="field"><label>Starts</label><input type="date" id="ceStartDate"></div>
+      <div class="field ce-timed"><label>&nbsp;</label><input type="time" id="ceStartTime"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Ends</label><input type="date" id="ceEndDate"></div>
+      <div class="field ce-timed"><label>&nbsp;</label><input type="time" id="ceEndTime"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Repeat</label><select id="ceRepeat"></select></div>
+      <div class="field" id="ceUntilWrap" style="display:none;"><label>Repeat until (optional)</label><input type="date" id="ceUntil"></div>
+    </div>
+    <div class="field"><label>Notifications (the phone alarm rings at each)</label>
+      <div id="ceReminders"></div>
+      <div class="field-hint" id="ceAllDayHint" style="display:none;margin-bottom:6px;">With no notification, an all-day event rings at 9:00 AM that day. A notification of 1 day rings at midnight the day before.</div>
+      <button class="btn btn-ghost btn-sm" id="ceAddRem">+ Add notification</button>
+    </div>
+    <div class="field"><label>Location</label><input type="text" id="ceLocation" placeholder="Add location"></div>
+    <div class="field"><label>Description</label><textarea id="ceDesc" placeholder="Add description"></textarea></div>
+    <div class="field"><label>Colour</label><div class="ce-colors" id="ceColors"></div></div>
+    <span class="ce-more" id="ceMoreBtn">More options: guests, Google Meet, busy/free, privacy ▾</span>
+    <div id="ceMore" style="display:none;">
+      <div class="field"><label>Guests (emails, separated by commas)</label><input type="email" id="ceGuests" multiple placeholder="name@example.com, …"></div>
+      <label class="ce-check"><input type="checkbox" id="ceNotify" checked> Email invitations to guests</label>
+      <label class="ce-check"><input type="checkbox" id="ceMeet"> Add Google Meet video call</label>
+      <div class="field-row">
+        <div class="field"><label>Show as</label><select id="ceBusy"><option value="opaque">Busy</option><option value="transparent">Free</option></select></div>
+        <div class="field"><label>Visibility</label><select id="ceVis"><option value="default">Default</option><option value="public">Public</option><option value="private">Private</option></select></div>
+      </div>
+    </div>
+    <div class="field-hint" id="ceErr" style="color:var(--red);min-height:16px;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="ceCancel">Cancel</button>
+      <button class="btn btn-primary" id="ceSave">Save to Google Calendar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Clear all data: needs the typed phrase plus two safety answers -->
+<div class="overlay" id="clearOverlay" style="z-index:70;">
+  <div class="modal">
+    <div id="clearSetup">
+      <h2 id="clearSetupTitle">Set up safety questions</h2>
+      <p class="field-hint" style="font-size:12.5px;margin:-4px 0 14px;" id="clearSetupIntro">Before anything can be cleared, set two questions only you can answer. They are asked every time someone tries to clear your data. They aren't passwords: pick answers you'll always remember.</p>
+      <div id="clearVerifyOld" style="display:none;">
+        <div class="field"><label>Your current birthday answer (DD-MM-YYYY)</label><input type="text" id="clearOldBday" placeholder="e.g. 05-08-1995" autocomplete="off"></div>
+        <div class="field"><label id="clearOldQLabel"></label><input type="text" id="clearOldAns" autocomplete="off"></div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:6px 0 14px;">
+      </div>
+      <div class="field"><label>1. What is your birthday? (DD-MM-YYYY)</label><input type="text" id="clearSetBday" placeholder="e.g. 05-08-1995" autocomplete="off" inputmode="numeric"></div>
+      <div class="field"><label>2. Pick a second question</label>
+        <select id="clearSetQ">
+          <option>What was the name of your first school?</option>
+          <option>In which town was your mother born?</option>
+          <option>What is your grandmother's first name?</option>
+          <option>What was your first phone's brand?</option>
+          <option>What is the name of your childhood best friend?</option>
+          <option value="__own">Write my own question…</option>
+        </select>
+      </div>
+      <div class="field" id="clearSetOwnWrap" style="display:none;"><label>Your question</label><input type="text" id="clearSetOwn" placeholder="e.g. What was the name of my first bicycle?"></div>
+      <div class="field"><label>Answer (not case-sensitive)</label><input type="text" id="clearSetAns" autocomplete="off"></div>
+      <div class="field-hint" id="clearSetErr" style="color:var(--red);min-height:16px;"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" data-clear-cancel>Cancel</button>
+        <button class="btn btn-primary" id="clearSetSave">Save questions</button>
+      </div>
+    </div>
+    <div id="clearAsk" style="display:none;">
+      <h2 style="color:var(--red);">Clear all data?</h2>
+      <p class="field-hint" style="font-size:12.5px;margin:-4px 0 14px;">This deletes all goals, routines and money records on this device <b>and</b> in Google Drive. It can't be undone. Calendar accounts and settings are kept.</p>
+      <div class="field"><label>Type <b>clear all data</b> to confirm</label><input type="text" id="clearPhrase" autocomplete="off" placeholder="clear all data"></div>
+      <div class="field"><label>What is your birthday? (DD-MM-YYYY, e.g. 05-08-1995)</label><input type="text" id="clearBday" autocomplete="off" inputmode="numeric"></div>
+      <div class="field"><label id="clearQLabel"></label><input type="text" id="clearAns" autocomplete="off"></div>
+      <div class="field-hint" id="clearErr" style="color:var(--red);min-height:16px;"></div>
+      <div class="modal-actions" style="justify-content:space-between;">
+        <button class="btn btn-ghost btn-sm" id="clearChangeQ">Change questions</button>
+        <span style="display:flex;gap:8px;">
+          <button class="btn btn-ghost" data-clear-cancel>Cancel</button>
+          <button class="btn btn-primary" id="clearGo" disabled style="background:var(--red);border-color:var(--red);">Clear everything</button>
+        </span>
+      </div>
     </div>
   </div>
 </div>
@@ -2481,12 +2609,96 @@
     render();
   };
   document.getElementById("testSoundBtn").onclick = function(){ playAlertSound(); };
+  // ---------- Clear all data (typed phrase + two safety answers) ----------
+  var clearOverlay = document.getElementById("clearOverlay");
+  function normBday(v){
+    var m = String(v || "").trim().match(/^(\d{1,2})[-\/. ](\d{1,2})[-\/. ](\d{4})$/);
+    if(!m) return null;
+    var d = +m[1], mo = +m[2], y = +m[3];
+    var dt = new Date(y, mo - 1, d);
+    if(dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d || y < 1900 || dt > new Date()) return null;
+    return (d < 10 ? "0" : "") + d + "-" + (mo < 10 ? "0" : "") + mo + "-" + y;
+  }
+  function normAns(v){ return String(v || "").trim().toLowerCase().replace(/\s+/g, " "); }
+  // Answers are stored only as SHA-256 hashes, so the Drive file never holds them in plain text.
+  function hashText(t){
+    t = "pa-safety:" + t;
+    if(window.crypto && crypto.subtle && window.TextEncoder){
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(function(buf){
+        return Array.prototype.map.call(new Uint8Array(buf), function(b){ return (b < 16 ? "0" : "") + b.toString(16); }).join("");
+      });
+    }
+    var h = 5381; for(var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0;
+    return Promise.resolve("djb2:" + h);
+  }
+  function checkSafety(bdayRaw, ansRaw){
+    var sf = state.settings.safety, b = normBday(bdayRaw);
+    if(!b) return Promise.resolve(false);
+    return Promise.all([hashText("b:" + b), hashText("a:" + normAns(ansRaw))]).then(function(h){
+      return h[0] === sf.birthdayHash && h[1] === sf.answerHash;
+    });
+  }
+  function clearShow(mode){
+    var has = !!(state.settings.safety && state.settings.safety.birthdayHash);
+    if(!has) mode = "setup";
+    document.getElementById("clearSetup").style.display = mode === "ask" ? "none" : "";
+    document.getElementById("clearAsk").style.display = mode === "ask" ? "" : "none";
+    document.getElementById("clearVerifyOld").style.display = mode === "change" ? "" : "none";
+    document.getElementById("clearSetupTitle").textContent = mode === "change" ? "Change safety questions" : "Set up safety questions";
+    document.getElementById("clearSetupIntro").style.display = mode === "change" ? "none" : "";
+    clearOverlay.querySelectorAll("input").forEach(function(i){ i.value = ""; });
+    document.getElementById("clearSetErr").textContent = ""; document.getElementById("clearErr").textContent = "";
+    document.getElementById("clearGo").disabled = true;
+    document.getElementById("clearSetQ").selectedIndex = 0; document.getElementById("clearSetOwnWrap").style.display = "none";
+    if(has){
+      var q = state.settings.safety.question;
+      document.getElementById("clearQLabel").textContent = q;
+      document.getElementById("clearOldQLabel").textContent = "Current answer: " + q;
+    }
+    clearOverlay.classList.add("show");
+  }
   document.getElementById("clearDataBtn").onclick = function(){
-    if(confirm("This will permanently delete all goals, routines, and financial data. Continue?")){
+    settingsOverlay.classList.remove("show");
+    clearShow("ask");
+  };
+  document.getElementById("clearChangeQ").onclick = function(){ clearShow("change"); };
+  clearOverlay.querySelectorAll("[data-clear-cancel]").forEach(function(b){ b.onclick = function(){ clearOverlay.classList.remove("show"); }; });
+  document.getElementById("clearSetQ").onchange = function(){
+    document.getElementById("clearSetOwnWrap").style.display = this.value === "__own" ? "" : "none";
+  };
+  document.getElementById("clearSetSave").onclick = function(){
+    var err = document.getElementById("clearSetErr");
+    var changing = document.getElementById("clearVerifyOld").style.display !== "none";
+    var b = normBday(document.getElementById("clearSetBday").value);
+    var sel = document.getElementById("clearSetQ").value;
+    var q = sel === "__own" ? document.getElementById("clearSetOwn").value.trim() : sel;
+    var a = normAns(document.getElementById("clearSetAns").value);
+    if(!b){ err.textContent = "Enter your birthday as DD-MM-YYYY, e.g. 05-08-1995."; return; }
+    if(!q){ err.textContent = "Write your question."; return; }
+    if(a.length < 2){ err.textContent = "Enter an answer."; return; }
+    var gate = changing ? checkSafety(document.getElementById("clearOldBday").value, document.getElementById("clearOldAns").value) : Promise.resolve(true);
+    gate.then(function(ok){
+      if(!ok){ err.textContent = "The current answers don't match."; return; }
+      return Promise.all([hashText("b:" + b), hashText("a:" + a)]).then(function(h){
+        state.settings.safety = { birthdayHash: h[0], question: q, answerHash: h[1] };
+        saveState();
+        clearShow("ask");
+      });
+    });
+  };
+  document.getElementById("clearPhrase").oninput = function(){
+    document.getElementById("clearGo").disabled = normAns(this.value) !== "clear all data";
+  };
+  var clearFails = 0;
+  document.getElementById("clearGo").onclick = function(){
+    var err = document.getElementById("clearErr");
+    if(clearFails >= 3){ err.textContent = "Too many wrong answers. Close the app and try again later."; return; }
+    checkSafety(document.getElementById("clearBday").value, document.getElementById("clearAns").value).then(function(ok){
+      if(!ok){ clearFails++; err.textContent = "The answers don't match. Nothing was deleted."; return; }
       var keep = state.settings;
       state = fillCalendarDefaults({
         goals: [], routines: [], finance: { initialBalances: [], transactions: [], categories: (state.finance.categories || DEFAULT_CATEGORIES).slice() },
-        settings: { soundEnabled: true, warnHours: 48, userName: keep.userName || "",
+        settings: { soundEnabled: true, warnHours: 48, userName: keep.userName || "", safety: keep.safety,
           calendarAccounts: keep.calendarAccounts, reminderMinutes: keep.reminderMinutes, snoozeMinutes: keep.snoozeMinutes },
         calendar: state.calendar
       });
@@ -2494,8 +2706,8 @@
       saveState();
       render();
       renderHome();
-      settingsOverlay.classList.remove("show");
-    }
+      clearOverlay.classList.remove("show");
+    });
   };
 
   // ---------- Sort control ----------
@@ -2668,7 +2880,7 @@
     return '<svg viewBox="0 0 128 128" width="150" height="150">' +
       '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="#2A3645" stroke-width="16" />' +
       circles +
-      '<text x="64" y="70" text-anchor="middle" fill="#E8ECEF" font-size="22" font-family="Fraunces, serif">'+stats.total+'</text>' +
+      '<text x="64" y="70" text-anchor="middle" fill="#E8ECEF" font-size="22" font-family="Poppins, sans-serif">'+stats.total+'</text>' +
     '</svg>';
   }
 
@@ -3021,7 +3233,7 @@
           '<p class="goal-title">'+escapeHtml(t.description)+'</p>' +
           '<div class="goal-head-controls">' +
             '<div class="goal-meta"><span>'+escapeHtml(t.category)+'</span><span>'+escapeHtml(t.mode)+'</span><span>'+formatDateShort(t.date)+'</span></div>' +
-            '<div style="font-family:\'Fraunces\',serif;font-weight:600;color:'+color+';white-space:nowrap;">'+(isIn?'+':'-')+'₹'+t.amount.toFixed(2)+'</div>' +
+            '<div style="font-family:\'Poppins\',sans-serif;font-weight:600;color:'+color+';white-space:nowrap;">'+(isIn?'+':'-')+'₹'+t.amount.toFixed(2)+'</div>' +
             '<div class="goal-actions">' +
               '<button class="btn-icon" data-action="edit-txn" data-txn="'+t.id+'" title="Edit">✎</button>' +
               '<button class="btn-icon" data-action="delete-txn" data-txn="'+t.id+'" title="Delete">🗑</button>' +
@@ -3724,10 +3936,9 @@
       '<tr class="total"><td>Total</td><td>'+formatMoney(tIn)+'</td><td>'+formatMoney(-tOut)+'</td><td>'+formatMoney(tIn - tOut)+'</td></tr>' +
       '</tbody></table>';
   }
-
-  // ---------- Calendar (Google Calendar, read only) ----------
-  // Events come straight from Google Calendar for every connected account; the app
-  // never writes to Google. Only per-event alarm switches are stored (state.calendar.alarmOff),
+  // ---------- Calendar (Google Calendar) ----------
+  // Events come straight from Google Calendar for every connected account. The app only
+  // adds new events (see "Add event"); it never edits or deletes. Per-event alarm switches are stored (state.calendar.alarmOff),
   // so they sync through Drive like everything else.
   var CAL_SCOPE = "https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/userinfo.email";
   var CAL_CACHE_KEY = "personal_assistant_calendar_cache";
@@ -3989,6 +4200,241 @@
   document.getElementById("calNext").onclick = function(){ calMonthOffset++; renderCalendar(); refreshCalendar(); };
   document.getElementById("calTodayBtn").onclick = function(){ calMonthOffset = 0; calSelectedDay = dayStr(new Date()); renderCalendar(); refreshCalendar(); };
   document.getElementById("calRefreshBtn").onclick = function(){ refreshCalendar(true); };
+
+  // ---------- Add event (writes to Google Calendar) ----------
+  // Reading uses calendar.readonly. Adding asks each account once more for "calendar.events",
+  // in its own token, so accounts that never add an event keep working without a new consent.
+  var CAL_WRITE_SCOPE = "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/userinfo.email";
+  var calWriteTokens = {}, calWriteClient = null, calWritePending = null;
+  var calListCache = {}; // email -> [{id, summary, primary, backgroundColor}]
+  function getCalWriteToken(email, cb){
+    var t = calWriteTokens[email];
+    if(t && t.exp > Date.now() + 60000){ cb(t.token); return; }
+    function done(r){
+      if(!r){ cb(null); return; }
+      calWriteTokens[email] = { token: r.access_token, exp: Date.now() + ((parseInt(r.expires_in, 10) || 3300) * 1000) };
+      cb(r.access_token);
+    }
+    if(IS_NATIVE){
+      nativeAuthorize(CAL_WRITE_SCOPE, email, function(r){ done(r && r.ok ? r : null); });
+      return;
+    }
+    if(!window.google || !google.accounts || !google.accounts.oauth2){ cb(null); return; }
+    if(!calWriteClient){
+      calWriteClient = google.accounts.oauth2.initTokenClient({
+        client_id: DRIVE_CLIENT_ID,
+        scope: CAL_WRITE_SCOPE,
+        callback: function(r){ var f = calWritePending; calWritePending = null; if(f) f(r && r.access_token ? r : null); },
+        error_callback: function(){ var f = calWritePending; calWritePending = null; if(f) f(null); }
+      });
+    }
+    calWritePending = done;
+    calWriteClient.requestAccessToken({ prompt: "", hint: email });
+  }
+
+  var ceColor = "", ceStartDay = null;
+  function ceEl(id){ return document.getElementById(id); }
+  function ceTimeStr(d){ return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+  function ceAddReminder(mins){
+    var unit = "m", n = mins;
+    if(mins && mins % 10080 === 0){ unit = "w"; n = mins / 10080; }
+    else if(mins && mins % 1440 === 0){ unit = "d"; n = mins / 1440; }
+    else if(mins && mins % 60 === 0){ unit = "h"; n = mins / 60; }
+    var row = document.createElement("div");
+    row.className = "ce-rem field";
+    row.style.marginBottom = "6px";
+    row.innerHTML = '<input type="number" min="0" value="' + n + '">' +
+      '<select><option value="m">minutes before</option><option value="h">hours before</option><option value="d">days before</option><option value="w">weeks before</option></select>' +
+      '<button class="btn btn-ghost btn-sm" title="Remove">✕</button>';
+    row.querySelector("select").value = unit;
+    row.querySelector("button").onclick = function(){ row.remove(); };
+    ceEl("ceReminders").appendChild(row);
+  }
+  function ceReminderMinutes(){
+    var mult = { m: 1, h: 60, d: 1440, w: 10080 }, out = [];
+    ceEl("ceReminders").querySelectorAll(".ce-rem").forEach(function(r){
+      var n = parseInt(r.querySelector("input").value, 10);
+      if(!isNaN(n) && n >= 0){ var m = n * mult[r.querySelector("select").value]; if(m <= 40320 && out.indexOf(m) < 0) out.push(m); }
+    });
+    return out.slice(0, 5);
+  }
+  function ceFillRepeat(){
+    var d = parseDay(ceEl("ceStartDate").value || dayStr(new Date()));
+    var wd = d.toLocaleDateString(undefined, { weekday: "long" });
+    var nth = Math.ceil(d.getDate() / 7), ords = ["", "first", "second", "third", "fourth", "fifth"];
+    var byday = ["SU","MO","TU","WE","TH","FR","SA"][d.getDay()];
+    var md = d.toLocaleDateString(undefined, { day: "numeric", month: "long" });
+    var opts = [
+      ["", "Does not repeat"],
+      ["FREQ=DAILY", "Daily"],
+      ["FREQ=WEEKLY;BYDAY=" + byday, "Weekly on " + wd],
+      ["FREQ=WEEKLY;INTERVAL=2;BYDAY=" + byday, "Every 2 weeks on " + wd],
+      ["FREQ=MONTHLY;BYMONTHDAY=" + d.getDate(), "Monthly on day " + d.getDate()],
+      ["FREQ=MONTHLY;BYDAY=" + (nth > 4 ? -1 : nth) + byday, "Monthly on the " + (nth > 4 ? "last" : ords[nth]) + " " + wd],
+      ["FREQ=YEARLY", "Yearly on " + md],
+      ["FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR", "Every weekday (Monday to Friday)"]
+    ];
+    var sel = ceEl("ceRepeat"), keep = sel.selectedIndex;
+    sel.innerHTML = opts.map(function(o){ return '<option value="' + o[0] + '">' + escapeHtml(o[1]) + '</option>'; }).join("");
+    sel.selectedIndex = keep > 0 ? keep : 0;
+    ceEl("ceUntilWrap").style.display = sel.value ? "" : "none";
+  }
+  function ceFillColors(){
+    var calColorNow = (ceEl("ceCalendar").selectedOptions[0] || {}).getAttribute ? ceEl("ceCalendar").selectedOptions[0].getAttribute("data-color") : null;
+    var html = '<button data-c="" title="Calendar colour" style="background:' + (calColorNow || "#039BE5") + ';" class="' + (ceColor ? "" : "on") + '">●</button>';
+    var names = { "1": "Lavender", "2": "Sage", "3": "Grape", "4": "Flamingo", "5": "Banana", "6": "Tangerine", "7": "Peacock", "8": "Graphite", "9": "Blueberry", "10": "Basil", "11": "Tomato" };
+    Object.keys(GOOGLE_EVENT_COLORS).forEach(function(k){
+      html += '<button data-c="' + k + '" title="' + names[k] + '" style="background:' + GOOGLE_EVENT_COLORS[k] + ';" class="' + (ceColor === k ? "on" : "") + '"></button>';
+    });
+    ceEl("ceColors").innerHTML = html;
+  }
+  function ceLoadCalendars(){
+    var email = ceEl("ceAccount").value, sel = ceEl("ceCalendar");
+    function fill(list){
+      if(!list || !list.length){ sel.innerHTML = '<option value="primary">Main calendar</option>'; ceFillColors(); return; }
+      sel.innerHTML = list.map(function(c){
+        return '<option value="' + escapeHtml(c.id) + '" data-color="' + escapeHtml(c.backgroundColor || "") + '"' + (c.primary ? " selected" : "") + '>' +
+          escapeHtml(c.primary ? (c.summary || email) + " (main)" : c.summary) + '</option>';
+      }).join("");
+      ceFillColors();
+    }
+    if(calListCache[email]){ fill(calListCache[email]); return; }
+    sel.innerHTML = "<option>Loading…</option>";
+    getCalToken(email, function(tok){
+      if(!tok){ fill(null); return; }
+      calFetch(email, "https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=owner&fields=items(id,summary,primary,backgroundColor)")
+        .then(function(r){
+          var list = (r.items || []).filter(function(c){ return !/#(holiday|contacts|weeknum)@/.test(c.id); });
+          list.sort(function(a, b){ return (b.primary ? 1 : 0) - (a.primary ? 1 : 0); });
+          calListCache[email] = list;
+          if(ceEl("ceAccount").value === email) fill(list);
+        }).catch(function(){ fill(null); });
+    });
+  }
+  function openCalAdd(day){
+    var accts = calAccounts();
+    if(!accts.length){ alert("Connect a Google account first: Settings → Calendar → + Connect."); return; }
+    var now = new Date();
+    day = day || dayStr(now);
+    var start = parseDay(day);
+    if(day === dayStr(now)){ start = new Date(now.getTime()); start.setMinutes(0, 0, 0); start.setHours(start.getHours() + 1); }
+    else start.setHours(9, 0, 0, 0);
+    var end = new Date(start.getTime() + 3600000);
+    ceEl("ceTitle").value = ""; ceEl("ceLocation").value = ""; ceEl("ceDesc").value = ""; ceEl("ceGuests").value = "";
+    ceEl("ceAllDay").checked = false; ceEl("ceAllDayHint").style.display = "none"; ceEl("ceMeet").checked = false; ceEl("ceNotify").checked = true;
+    ceEl("ceBusy").value = "opaque"; ceEl("ceVis").value = "default"; ceEl("ceUntil").value = "";
+    ceEl("ceStartDate").value = dayStr(start); ceEl("ceStartTime").value = ceTimeStr(start);
+    ceEl("ceEndDate").value = dayStr(end); ceEl("ceEndTime").value = ceTimeStr(end);
+    ceEl("ceMore").style.display = "none"; ceEl("ceErr").textContent = "";
+    ceEl("ceReminders").innerHTML = ""; ceAddReminder(state.settings.reminderMinutes);
+    ceColor = ""; ceStartDay = ceEl("ceStartDate").value;
+    var last = state.settings.lastAddAccount;
+    ceEl("ceAccount").innerHTML = accts.map(function(a){ return '<option' + (a.email === last ? " selected" : "") + '>' + escapeHtml(a.email) + '</option>'; }).join("");
+    ceEl("ceRepeat").selectedIndex = 0; ceFillRepeat();
+    document.querySelectorAll(".ce-timed").forEach(function(el){ el.style.display = ""; });
+    ceEl("ceSave").disabled = false; ceEl("ceSave").textContent = "Save to Google Calendar";
+    ceLoadCalendars();
+    calAddOverlay.classList.add("show");
+    setTimeout(function(){ ceEl("ceTitle").focus(); }, 50);
+  }
+  var calAddOverlay = ceEl("calAddOverlay");
+  document.body.addEventListener("click", function(e){
+    var b = e.target.closest("[data-cal-add]");
+    if(b) openCalAdd(b.hasAttribute("data-cal-add-day") ? calSelectedDay : (calSelectedDay || null));
+  });
+  ceEl("ceCancel").onclick = function(){ calAddOverlay.classList.remove("show"); };
+  ceEl("ceAccount").onchange = ceLoadCalendars;
+  ceEl("ceCalendar").onchange = ceFillColors;
+  ceEl("ceColors").onclick = function(e){ var b = e.target.closest("[data-c]"); if(b){ ceColor = b.getAttribute("data-c"); ceFillColors(); } };
+  ceEl("ceAddRem").onclick = function(){ ceAddReminder(10); };
+  ceEl("ceMoreBtn").onclick = function(){ var m = ceEl("ceMore"); m.style.display = m.style.display === "none" ? "" : "none"; };
+  ceEl("ceAllDay").onchange = function(){
+    var on = this.checked;
+    document.querySelectorAll(".ce-timed").forEach(function(el){ el.style.display = on ? "none" : ""; });
+    // Google counts all-day notifications back from midnight, so "15 minutes before" would ring at 11:45 PM the
+    // night before. Start all-day events with none: the phone then rings at 9:00 AM on the day.
+    ceEl("ceReminders").innerHTML = "";
+    if(!on) ceAddReminder(state.settings.reminderMinutes);
+    ceEl("ceAllDayHint").style.display = on ? "" : "none";
+  };
+  ceEl("ceRepeat").onchange = function(){ ceEl("ceUntilWrap").style.display = this.value ? "" : "none"; };
+  ceEl("ceStartDate").onchange = function(){
+    // keep the same length when the start date moves, like Google Calendar
+    var oldS = parseDay(ceStartDay), newS = parseDay(this.value), endD = parseDay(ceEl("ceEndDate").value || ceStartDay);
+    if(this.value){ ceEl("ceEndDate").value = dayStr(new Date(endD.getTime() + (newS - oldS))); ceStartDay = this.value; }
+    ceFillRepeat();
+  };
+  ceEl("ceStartTime").onchange = function(){
+    var s = new Date(ceEl("ceStartDate").value + "T" + this.value), e = new Date(ceEl("ceEndDate").value + "T" + ceEl("ceEndTime").value);
+    if(!(e > s)){ var ne = new Date(s.getTime() + 3600000); ceEl("ceEndDate").value = dayStr(ne); ceEl("ceEndTime").value = ceTimeStr(ne); }
+  };
+
+  ceEl("ceSave").onclick = function(){
+    var err = ceEl("ceErr"); err.textContent = "";
+    var email = ceEl("ceAccount").value, calId = ceEl("ceCalendar").value || "primary";
+    var allDay = ceEl("ceAllDay").checked;
+    var sd = ceEl("ceStartDate").value, ed = ceEl("ceEndDate").value || sd;
+    if(!sd){ err.textContent = "Pick a start date."; return; }
+    var tz = (window.Intl && Intl.DateTimeFormat().resolvedOptions().timeZone) || "Asia/Kolkata";
+    var body = { summary: ceEl("ceTitle").value.trim() || "(No title)" };
+    if(allDay){
+      if(ed < sd){ err.textContent = "The end date is before the start date."; return; }
+      var endEx = parseDay(ed); endEx.setDate(endEx.getDate() + 1);
+      body.start = { date: sd }; body.end = { date: dayStr(endEx) };
+    } else {
+      var s = new Date(sd + "T" + (ceEl("ceStartTime").value || "09:00")), e = new Date(ed + "T" + (ceEl("ceEndTime").value || "10:00"));
+      if(!(e > s)){ err.textContent = "The end time must be after the start time."; return; }
+      body.start = { dateTime: s.toISOString(), timeZone: tz }; body.end = { dateTime: e.toISOString(), timeZone: tz };
+    }
+    var rule = ceEl("ceRepeat").value;
+    if(rule){
+      var until = ceEl("ceUntil").value;
+      if(until){
+        if(until < sd){ err.textContent = "\"Repeat until\" is before the start date."; return; }
+        rule += ";UNTIL=" + until.replace(/-/g, "") + (allDay ? "" : "T235959Z");
+      }
+      body.recurrence = ["RRULE:" + rule];
+    }
+    body.reminders = { useDefault: false, overrides: ceReminderMinutes().map(function(m){ return { method: "popup", minutes: m }; }) };
+    var loc = ceEl("ceLocation").value.trim(); if(loc) body.location = loc;
+    var desc = ceEl("ceDesc").value.trim(); if(desc) body.description = desc;
+    if(ceColor) body.colorId = ceColor;
+    if(ceEl("ceBusy").value === "transparent") body.transparency = "transparent";
+    if(ceEl("ceVis").value !== "default") body.visibility = ceEl("ceVis").value;
+    var guests = ceEl("ceGuests").value.split(/[,;\s]+/).map(function(x){ return x.trim(); }).filter(Boolean);
+    var bad = guests.filter(function(g){ return !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g); });
+    if(bad.length){ err.textContent = "Check this guest email: " + bad[0]; return; }
+    if(guests.length) body.attendees = guests.map(function(g){ return { email: g }; });
+    var meet = ceEl("ceMeet").checked;
+    if(meet) body.conferenceData = { createRequest: { requestId: "pa-" + Date.now() + "-" + Math.floor(Math.random() * 1e6), conferenceSolutionKey: { type: "hangoutsMeet" } } };
+
+    var btn = ceEl("ceSave"); btn.disabled = true; btn.textContent = "Saving…";
+    function fail(msg){ btn.disabled = false; btn.textContent = "Save to Google Calendar"; err.textContent = msg; }
+    getCalWriteToken(email, function(tok){
+      if(!tok){ fail("Google didn't allow adding events for " + email + ". Try again and press Allow."); return; }
+      var url = "https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calId) + "/events?sendUpdates=" +
+        (guests.length && ceEl("ceNotify").checked ? "all" : "none") + (meet ? "&conferenceDataVersion=1" : "");
+      fetch(url, { method: "POST", headers: { "Authorization": "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function(r){
+          if(r.status === 401 || r.status === 403){ delete calWriteTokens[email]; }
+          if(!r.ok) return r.text().then(function(t){ throw new Error(r.status + " " + t); });
+          return r.json();
+        })
+        .then(function(){
+          state.settings.lastAddAccount = email; saveState();
+          calAddOverlay.classList.remove("show");
+          calSelectedDay = sd;
+          var d = parseDay(sd), now = new Date();
+          calMonthOffset = (d.getFullYear() - now.getFullYear()) * 12 + (d.getMonth() - now.getMonth());
+          refreshCalendar(true);
+          setTimeout(function(){ refreshCalendar(true); }, 4000); // in case a refresh was already running
+        })
+        .catch(function(e){
+          console.error("Add event failed", e);
+          fail(/^40[13]/.test(e.message) ? "Google refused: this account hasn't allowed adding events. Press Save again and choose Allow." : "Couldn't save the event (" + e.message.slice(0, 80) + "). Check your internet and try again.");
+        });
+    });
+  };
   document.getElementById("calGrid").onclick = function(e){
     var c = e.target.closest("[data-day]"); if(!c) return;
     calSelectedDay = c.getAttribute("data-day"); renderCalendar();
