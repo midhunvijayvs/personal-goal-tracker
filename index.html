@@ -662,6 +662,18 @@
     header.top .tagline{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   }
 
+  /* Goals page sections */
+  .goal-sec-head{display:flex;align-items:center;gap:10px;margin:6px 0 2px;}
+  .goal-sec-head h2{font-family:'Poppins',sans-serif;font-size:18px;font-weight:600;margin:0;color:var(--text);}
+  .goal-sec-hint{font-size:12px;color:var(--text-faint);margin:0 0 12px;}
+  .todo-date{font-size:12px;font-weight:600;margin:12px 0 6px 2px;color:var(--text-dim);}
+  .todo-date.ok{color:var(--teal-dark);}
+  .todo-date.urgent{color:var(--amber);}
+  .todo-date.overdue{color:var(--red);}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;}
+  .chips button{background:var(--panel);border:1px solid var(--border);color:var(--text-dim);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:500;}
+  .chips button.on{background:var(--teal);border-color:var(--teal);color:#fff;}
+
   /* Add event */
   .ce-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
   .ce-row > *{flex:1;min-width:0;}
@@ -865,20 +877,36 @@
     <div id="upcomingList"></div>
   </div>
 
-  <div class="controls">
-    <div style="font-size:13px;color:var(--text-dim);" id="goalCount"></div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <button class="btn btn-ghost btn-sm" data-nav="page-report"><svg class="ic"><use href="#i-chart"/></svg>Report</button>
-      <select class="sort-select" id="sortSelect">
-        <option value="deadline">Sort by deadline</option>
-        <option value="priority">Sort by priority</option>
-        <option value="progress">Sort by progress</option>
-        <option value="created">Sort by date added</option>
-      </select>
+  <div id="goalList">
+    <div class="goal-sec-head">
+      <h2>To do</h2>
+      <span class="pill muted" id="todoCount"></span>
     </div>
-  </div>
+    <div class="goal-sec-hint">Every goal that isn't finished, in date order. Open a goal to see its tasks.</div>
+    <div id="todoGoals"></div>
 
-  <div id="goalList"></div>
+    <div class="goal-sec-head" style="margin-top:30px;">
+      <h2>All goals</h2>
+      <span class="pill muted" id="goalCount"></span>
+    </div>
+    <div class="controls">
+      <div class="chips" id="goalFilterChips">
+        <button data-gfilter="all" class="on">All</button>
+        <button data-gfilter="open">Not done</button>
+        <button data-gfilter="done">Done</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" data-nav="page-report"><svg class="ic"><use href="#i-chart"/></svg>Report</button>
+        <select class="sort-select" id="sortSelect">
+          <option value="deadline">By month</option>
+          <option value="priority">By priority</option>
+          <option value="progress">By progress</option>
+          <option value="created">By date added</option>
+        </select>
+      </div>
+    </div>
+    <div id="allGoals"></div>
+  </div>
 </div>
 
 <!-- Routines Page -->
@@ -1415,7 +1443,8 @@
           <li><b>+ New goal:</b> give it a title, priority (high, medium or low), a deadline and notes.</li>
           <li>Tap a goal to open it and add <b>subtasks</b>, each with its own deadline. Drag subtasks to reorder them.</li>
           <li><b>Progress</b> is the average of the subtasks (a done subtask counts as 100%). A goal without subtasks has a slider to set its progress by hand.</li>
-          <li>Sort by deadline, priority, progress or date created. The top of the page shows totals and upcoming deadlines.</li>
+          <li>The page has three parts: <b>Upcoming deadlines</b> (the next 6 dates), <b>To do</b> (every unfinished goal in one list, in date order, each with the date it is next due: its own deadline or an unfinished task's, whichever is first) and <b>All goals</b> (every goal month by month, with "x of y done" per month).</li>
+          <li>In All goals, tap <b>All</b>, <b>Not done</b> or <b>Done</b> to filter, and change the order by month, priority, progress or date added.</li>
           <li>Items due within the warning time (Settings, default 48 hours) are marked urgent, and the app can beep and notify you.</li>
         </ul>
       </section>
@@ -1759,6 +1788,8 @@
     "Online Subscription", "Service charges", "Other"];
   var state = loadState();
   var openGoalId = null; // which goal card is expanded
+  var openGoalSec = "todo"; // ...and in which section (a goal that isn't done shows in both)
+  var goalFilter = "all";
   var editingGoalId = null; // null = creating new
   var subtaskContext = { goalId: null, subtaskId: null }; // subtaskId null = creating new
   var alertedIds = {}; // tracks which items we've already beeped for this session
@@ -2373,21 +2404,68 @@
     return d.toLocaleDateString(undefined, {month:"long", year:"numeric"});
   }
 
+  // Soonest open deadline of a goal: its own deadline or any unfinished task's, whichever is first.
+  function goalNextDue(g){
+    var best = g.deadline || null;
+    (g.subtasks || []).forEach(function(t){
+      if(!t.done && t.deadline && (!best || new Date(t.deadline) < new Date(best))) best = t.deadline;
+    });
+    return best;
+  }
+
   function renderGoalList(){
-    var el = document.getElementById("goalList");
+    var todoEl = document.getElementById("todoGoals");
+    var allEl = document.getElementById("allGoals");
     var countEl = document.getElementById("goalCount");
-    countEl.textContent = state.goals.length + (state.goals.length === 1 ? " goal" : " goals");
+    countEl.textContent = state.goals.length;
 
     if(state.goals.length === 0){
-      el.innerHTML = '<div class="empty-state"><div class="big">No goals yet</div>' +
+      document.getElementById("todoCount").textContent = "0";
+      todoEl.innerHTML = '<div class="empty-state"><div class="big">No goals yet</div>' +
         'Add your first main goal to start breaking it down into tasks.</div>';
+      allEl.innerHTML = '';
+      attachGoalListeners();
       return;
     }
 
-    var sortBy = document.getElementById("sortSelect").value;
-    var sorted = sortedGoals();
+    // To do: unfinished goals grouped by how soon their next deadline is
+    var open = state.goals.filter(function(g){ return !goalIsDone(g); });
+    document.getElementById("todoCount").textContent = open.length;
+    open.sort(function(a, b){
+      var da = goalNextDue(a), db = goalNextDue(b);
+      if(!da && !db) return a.createdAt - b.createdAt;
+      if(!da) return 1; if(!db) return -1;
+      return new Date(da) - new Date(db);
+    });
+    // One plain list in date order. Each goal shows the date it is next due
+    // (its own deadline, or an unfinished task's if that comes first).
+    todoEl.innerHTML = open.length === 0
+      ? '<div class="upcoming-empty" style="padding:6px 0 4px;">All goals are done. Nice work!</div>'
+      : open.map(function(g){
+          var d = goalNextDue(g), label = "No deadline";
+          if(d){
+            label = new Date(d + "T00:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+            if(g.deadline && d !== g.deadline) label += " · next task due";
+          }
+          // Colour by urgency: red overdue, amber due within the warning time (Settings), teal otherwise.
+          var u = urgencyOf(d), note = "";
+          if(d){
+            var h = hoursUntil(d), days = Math.ceil(Math.abs(h) / 24);
+            note = h < 0 ? "overdue by " + days + (days === 1 ? " day" : " days")
+              : (days <= 1 ? "due today or tomorrow" : "due in " + days + " days");
+          }
+          return '<div class="todo-date ' + u + '">' + label + (note ? ' · ' + note : '') + '</div>' + renderGoalCard(g, "todo");
+        }).join("");
 
-    if(sortBy === "deadline"){
+    // All goals: filter, then month groups (or the chosen sort)
+    document.querySelectorAll("#goalFilterChips [data-gfilter]").forEach(function(c){ c.classList.toggle("on", c.getAttribute("data-gfilter") === goalFilter); });
+    var sortBy = document.getElementById("sortSelect").value;
+    var sorted = sortedGoals().filter(function(g){
+      return goalFilter === "all" || (goalFilter === "done" ? goalIsDone(g) : !goalIsDone(g));
+    });
+    if(sorted.length === 0){
+      allEl.innerHTML = '<div class="upcoming-empty" style="padding:6px 0;">No ' + (goalFilter === "done" ? "finished" : "unfinished") + ' goals.</div>';
+    } else if(sortBy === "deadline"){
       var order = [];
       var groups = {};
       sorted.forEach(function(g){
@@ -2395,20 +2473,22 @@
         if(!groups[key]){ groups[key] = []; order.push(key); }
         groups[key].push(g);
       });
-      el.innerHTML = order.map(function(key){
-        return '<div class="month-group-title">' + escapeHtml(key) + '</div>' +
-          groups[key].map(renderGoalCard).join("");
+      allEl.innerHTML = order.map(function(key){
+        var n = groups[key].length, d = groups[key].filter(goalIsDone).length;
+        return '<div class="month-group-title">' + escapeHtml(key) + ' <span style="font-size:12px;color:var(--text-faint);">· ' + d + ' of ' + n + ' done</span></div>' +
+          groups[key].map(function(g){ return renderGoalCard(g, "all"); }).join("");
       }).join("");
     } else {
-      el.innerHTML = sorted.map(renderGoalCard).join("");
+      allEl.innerHTML = sorted.map(function(g){ return renderGoalCard(g, "all"); }).join("");
     }
     attachGoalListeners();
   }
 
-  function renderGoalCard(g){
+  function renderGoalCard(g, sec){
     var pct = goalProgress(g);
     var done = goalIsDone(g);
-    var isOpen = openGoalId === g.id;
+    // A finished goal is only in "All goals", so it opens there whichever section was last used.
+    var isOpen = openGoalId === g.id && (openGoalSec === sec || (sec === "all" && done));
     var u = urgencyOf(g.deadline);
     var subCount = (g.subtasks||[]).length;
     var subDoneCount = (g.subtasks||[]).filter(function(s){return s.done;}).length;
@@ -2433,7 +2513,7 @@
     }
 
     return '<div class="goal pri-'+g.priority+' '+(isOpen?"open":"")+'" data-goal-id="'+g.id+'">' +
-      '<div class="goal-head" data-action="toggle-open" data-goal="'+g.id+'">' +
+      '<div class="goal-head" data-action="toggle-open" data-goal="'+g.id+'" data-sec="'+(sec || "todo")+'">' +
         '<span class="chev">▶</span>' +
         '<div class="goal-title-wrap">' +
           '<p class="goal-title '+(done?"done":"")+'">'+escapeHtml(g.title)+'</p>' +
@@ -2496,7 +2576,10 @@
       var subId = btn.getAttribute("data-sub");
 
       if(action === "toggle-open"){
-        openGoalId = openGoalId === goalId ? null : goalId;
+        var sec = btn.getAttribute("data-sec") || "todo";
+        var wasOpen = openGoalId === goalId && (openGoalSec === sec || (sec === "all" && goalIsDone(findGoal(goalId))));
+        openGoalId = wasOpen ? null : goalId;
+        openGoalSec = sec;
         renderGoalList();
       } else if(action === "edit-goal"){
         e.stopPropagation(); openGoalEditor(goalId);
@@ -2824,6 +2907,11 @@
 
   // ---------- Sort control ----------
   document.getElementById("sortSelect").onchange = renderGoalList;
+  document.getElementById("goalFilterChips").onclick = function(e){
+    var c = e.target.closest("[data-gfilter]"); if(!c) return;
+    e.stopPropagation();
+    goalFilter = c.getAttribute("data-gfilter"); renderGoalList();
+  };
 
   // ---------- Subtask drag-to-reorder ----------
   var dragState = null;
