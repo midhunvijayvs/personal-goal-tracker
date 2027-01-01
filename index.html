@@ -544,6 +544,7 @@
   .cal-ev-main{flex:1;min-width:0;}
   .cal-ev-title{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;}
   .cal-ev-sub{font-size:12px;color:var(--text-dim);margin-top:2px;}
+  .cal-ev-acct{font-size:11.5px;color:var(--text-faint);margin-top:2px;overflow:hidden;text-overflow:ellipsis;}
   .cal-bell{font-size:17px;}
   .cal-bell.off{opacity:.55;}
   .cal-ev-detail{font-size:13.5px;color:var(--text-dim);margin-bottom:8px;}
@@ -3434,6 +3435,7 @@
   }
 
   function calAccounts(){ return state.settings.calendarAccounts; }
+  function evColor(e){ return e.color || "#039BE5"; }
   function calColor(email){
     var a = calAccounts().filter(function(x){ return x.email === email; })[0];
     return a ? a.color : "#8A97A6";
@@ -3487,7 +3489,7 @@
   // adds, working location, out of office and focus time).
   function loadAccountEvents(email, range){
     var base = "https://www.googleapis.com/calendar/v3";
-    return calFetch(email, base + "/users/me/calendarList?minAccessRole=owner&fields=items(id,summary,primary)")
+    return calFetch(email, base + "/users/me/calendarList?minAccessRole=owner&fields=items(id,summary,primary,backgroundColor)")
       .then(function(list){
         var cals = (list.items || []).filter(function(c){ return !/#(holiday|contacts|weeknum)@/.test(c.id); });
         return Promise.all(cals.map(function(c){
@@ -3495,7 +3497,7 @@
             "&eventTypes=default&maxResults=2500" +
             "&timeMin=" + encodeURIComponent(new Date(range.start).toISOString()) +
             "&timeMax=" + encodeURIComponent(new Date(range.end).toISOString()) +
-            "&fields=" + encodeURIComponent("items(id,recurringEventId,summary,location,description,start,end,status,eventType,attendees(self,responseStatus),htmlLink)");
+            "&fields=" + encodeURIComponent("items(id,recurringEventId,summary,location,description,start,end,status,eventType,colorId,attendees(self,responseStatus),htmlLink)");
           return calFetch(email, url).then(function(res){
             return (res.items || []).map(function(e){ return toCalEvent(email, c, e); }).filter(Boolean);
           });
@@ -3508,6 +3510,10 @@
       });
   }
 
+  // Google Calendar's own event colours (Settings of an event > colour). An event without its own
+  // colour shows in its calendar's colour, exactly as in Google Calendar.
+  var GOOGLE_EVENT_COLORS = { "1": "#7986CB", "2": "#33B679", "3": "#8E24AA", "4": "#E67C73", "5": "#F6BF26",
+    "6": "#F4511E", "7": "#039BE5", "8": "#616161", "9": "#3F51B5", "10": "#0B8043", "11": "#D50000" };
   function toCalEvent(email, cal, e){
     if(e.status === "cancelled") return null;
     if(e.eventType && e.eventType !== "default") return null;
@@ -3524,7 +3530,8 @@
       calName: cal.primary ? "" : (cal.summary || ""),
       title: e.summary || "(No title)",
       allDay: allDay, start: start, end: end,
-      location: e.location || "", description: e.description || "", link: e.htmlLink || ""
+      location: e.location || "", description: e.description || "", link: e.htmlLink || "",
+      color: GOOGLE_EVENT_COLORS[e.colorId] || cal.backgroundColor || "#039BE5"
     };
   }
 
@@ -3595,7 +3602,7 @@
       var d = new Date(gs.getFullYear(), gs.getMonth(), gs.getDate() + i);
       var ds = dayStr(d);
       var evs = eventsOnDay(list, ds);
-      var dots = evs.slice(0, 4).map(function(e){ return '<span class="cal-dot" style="background:'+calColor(e.email)+'"></span>'; }).join("");
+      var dots = evs.slice(0, 4).map(function(e){ return '<span class="cal-dot" style="background:'+evColor(e)+'"></span>'; }).join("");
       if(evs.length > 4) dots += '<span class="cal-more">+' + (evs.length - 4) + '</span>';
       html += '<button class="cal-cell' + (d.getMonth() !== m.getMonth() ? ' other' : '') + (ds === today ? ' today' : '') +
         (ds === calSelectedDay ? ' sel' : '') + '" data-day="'+ds+'"><span class="cal-num">'+d.getDate()+'</span><span class="cal-dots">'+dots+'</span></button>';
@@ -3608,7 +3615,7 @@
     else if(calLoading) status = "Loading events…";
     else {
       status = accts.map(function(a){
-        return '<span class="cal-acct"><span class="cal-dot" style="background:'+a.color+'"></span>' + escapeHtml(a.email) +
+        return '<span class="cal-acct">' + escapeHtml(a.email) +
           (calAccountError[a.email] ? ' <button class="btn btn-sm btn-ghost" data-cal-signin="'+escapeHtml(a.email)+'">' + escapeHtml(calAccountError[a.email]) + ' · Sign in</button>' : '') + '</span>';
       }).join("") + (calUpdatedAt ? '<span class="cal-updated">Updated ' + fmtTime(calUpdatedAt) + '</span>' : '');
     }
@@ -3625,13 +3632,21 @@
           var past = (e.allDay ? e.start + 9 * 3600000 : e.start) < now; // all-day alarms ring at 9:00
           var when = e.allDay ? "All day" : fmtTime(e.start) + " – " + fmtTime(e.end);
           return '<div class="cal-ev" data-ev="'+escapeHtml(e.key)+'">' +
-            '<span class="cal-bar" style="background:'+calColor(e.email)+'"></span>' +
+            '<span class="cal-bar" style="background:'+evColor(e)+'"></span>' +
             '<div class="cal-ev-main"><div class="cal-ev-title">'+escapeHtml(e.title)+'</div>' +
-            '<div class="cal-ev-sub">'+when + (e.location ? ' · ' + escapeHtml(e.location) : '') + (e.calName ? ' · ' + escapeHtml(e.calName) : '') + '</div></div>' +
+            '<div class="cal-ev-sub">'+when + (e.location ? ' · ' + escapeHtml(e.location) : '') + '</div>' +
+            '<div class="cal-ev-acct">' + escapeHtml(e.email) + (e.calName ? ' · ' + escapeHtml(e.calName) : '') + '</div></div>' +
             (past ? '' : '<button class="btn-icon cal-bell' + (on ? '' : ' off') + '" data-bell="'+escapeHtml(e.key)+'" title="' + (on ? 'Alarm on' : 'Alarm off') + '">' + (on ? '🔔' : '🔕') + '</button>') +
           '</div>';
         }).join("");
   }
+
+  // Keep the page fresh without the Refresh button: every 5 minutes while the Calendar page is
+  // open, and whenever the app comes back to the screen (at most every 2 minutes).
+  setInterval(function(){ if(currentPageId === "page-calendar" && !document.hidden) refreshCalendar(true); }, 5 * 60000);
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden && currentPageId === "page-calendar") refreshCalendar();
+  });
 
   function findCalEvent(key){ return allCalEvents().filter(function(e){ return e.key === key; })[0]; }
 
@@ -3677,7 +3692,7 @@
       : new Date(ev.start).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + " · " + fmtTime(ev.start) + " – " + fmtTime(ev.end);
     document.getElementById("calEvBody").innerHTML =
       '<div class="cal-ev-detail">' + escapeHtml(when) + '</div>' +
-      '<div class="cal-ev-detail"><span class="cal-dot" style="background:'+calColor(ev.email)+'"></span> ' + escapeHtml(ev.email) + (ev.calName ? ' · ' + escapeHtml(ev.calName) : '') + '</div>' +
+      '<div class="cal-ev-detail"><span class="cal-dot" style="background:'+evColor(ev)+'"></span> ' + escapeHtml(ev.email) + (ev.calName ? ' · ' + escapeHtml(ev.calName) : '') + '</div>' +
       (ev.location ? '<div class="cal-ev-detail">📍 ' + escapeHtml(ev.location) + '</div>' : '') +
       (ev.description ? '<div class="cal-ev-desc">' + escapeHtml(ev.description.replace(/<[^>]+>/g, " ")) + '</div>' : '');
     var link = document.getElementById("calEvOpenLink");
@@ -3725,7 +3740,7 @@
     document.getElementById("calAccountsList").innerHTML = accts.length === 0
       ? '<div class="settings-row" style="border-top:none;"><span class="field-hint" style="margin:0;">No calendars connected.</span></div>'
       : accts.map(function(a){
-          return '<div class="settings-row" style="border-top:none;"><span><span class="cal-dot" style="background:'+a.color+'"></span> ' + escapeHtml(a.email) + '</span>' +
+          return '<div class="settings-row" style="border-top:none;"><span>' + escapeHtml(a.email) + '</span>' +
             '<button class="btn btn-sm btn-ghost" data-cal-remove="'+escapeHtml(a.email)+'">Disconnect</button></div>';
         }).join("");
     document.getElementById("calReminderInput").value = state.settings.reminderMinutes;
@@ -3784,7 +3799,6 @@
     if(!IS_NATIVE) return;
     var cfg = JSON.stringify({
       accounts: calAccounts().map(function(a){ return a.email; }),
-      colors: calAccounts().reduce(function(m, a){ m[a.email] = a.color; return m; }, {}),
       reminderMinutes: state.settings.reminderMinutes,
       snoozeMinutes: state.settings.snoozeMinutes,
       alarmOff: state.calendar.alarmOff

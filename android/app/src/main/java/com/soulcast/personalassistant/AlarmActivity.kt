@@ -156,7 +156,7 @@ class AlarmActivity : ComponentActivity() {
         account.text = if (email.isNotBlank()) email else "Personal Assistant"
         accountBar.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor(accountColor(email))
+            setColor(eventColor(b.getString(AlarmScheduler.EXTRA_COLOR).orEmpty()))
         }
         val cal = b.getString(AlarmScheduler.EXTRA_CALENDAR).orEmpty()
         calendar.text = "📅  $cal"
@@ -169,11 +169,9 @@ class AlarmActivity : ComponentActivity() {
         snoozeBtn.text = "Snooze\n$snoozeMin min"
     }
 
-    /** Same colour as the account has on the Calendar page (sent from the page in the config). */
-    private fun accountColor(email: String): Int {
-        val c = Prefs.obj(this, Prefs.KEY_CONFIG).optJSONObject("colors")?.optString(email).orEmpty()
-        return try { if (c.isNotBlank()) Color.parseColor(c) else teal } catch (e: Exception) { teal }
-    }
+    /** The event's own Google Calendar colour (or its calendar's colour). */
+    private fun eventColor(c: String): Int =
+        try { if (c.isNotBlank()) Color.parseColor(c) else teal } catch (e: Exception) { teal }
 
     private fun send(action: String) {
         startService(Intent(this, AlarmService::class.java).setAction(action))

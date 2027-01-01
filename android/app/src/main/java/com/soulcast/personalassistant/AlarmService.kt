@@ -76,7 +76,7 @@ class AlarmService : Service() {
                         System.currentTimeMillis() + mins * 60_000L,
                         b.getLong(AlarmScheduler.EXTRA_END, b.getLong(AlarmScheduler.EXTRA_START)),
                         b.getString(AlarmScheduler.EXTRA_EMAIL) ?: "", b.getString(AlarmScheduler.EXTRA_CALENDAR) ?: "",
-                        b.getString(AlarmScheduler.EXTRA_LOCATION) ?: "")
+                        b.getString(AlarmScheduler.EXTRA_LOCATION) ?: "", b.getString(AlarmScheduler.EXTRA_COLOR) ?: "")
                 }
                 stopAlarm()
             }
