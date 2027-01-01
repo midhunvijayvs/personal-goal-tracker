@@ -13,7 +13,7 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 
 /**
- * Reads the next 8 days of events from every connected Google account and stores them,
+ * Reads the next 31 days of events (so reminders set days ahead still ring) from every connected Google account and stores them,
  * then re-sets the alarms. Read only: nothing is ever written to Google Calendar.
  * Uses the same rules as the web page: only calendars the account owns, only normal
  * events (no birthdays, Gmail events, working location, out of office, focus time),
@@ -22,6 +22,10 @@ import java.time.ZoneId
 object CalendarSync {
     private const val BASE = "https://www.googleapis.com/calendar/v3"
     private val SKIP_CALENDAR = Regex("#(holiday|contacts|weeknum)@")
+    // Google Calendar's event colours (same list as the web page).
+    private val EVENT_COLORS = mapOf("1" to "#7986CB", "2" to "#33B679", "3" to "#8E24AA", "4" to "#E67C73",
+        "5" to "#F6BF26", "6" to "#F4511E", "7" to "#039BE5", "8" to "#616161", "9" to "#3F51B5",
+        "10" to "#0B8043", "11" to "#D50000")
 
     class AuthException : IOException("Google sign-in expired")
 
@@ -35,7 +39,7 @@ object CalendarSync {
         val now = System.currentTimeMillis()
         for (email in accounts) {
             try {
-                newCache.put(email, fetchAccount(ctx, email, now - 3_600_000L, now + 8 * 86_400_000L))
+                newCache.put(email, fetchAccount(ctx, email, now - 3_600_000L, now + 31 * 86_400_000L))
             } catch (e: Exception) {
                 // Keep the last good copy so existing alarms still ring when offline.
                 if (oldCache.has(email)) newCache.put(email, oldCache.getJSONArray(email))
@@ -67,25 +71,28 @@ object CalendarSync {
 
     private fun fetchWithToken(token: String, email: String, timeMin: Long, timeMax: Long): JSONArray {
         val out = JSONArray()
-        val list = getJson("$BASE/users/me/calendarList?minAccessRole=owner&fields=items(id,primary)", token)
+        val list = getJson("$BASE/users/me/calendarList?minAccessRole=owner&fields=items(id,primary,summary,backgroundColor)", token)
         val cals = list.optJSONArray("items") ?: JSONArray()
         for (i in 0 until cals.length()) {
-            val calId = cals.getJSONObject(i).optString("id")
+            val cal = cals.getJSONObject(i)
+            val calId = cal.optString("id")
+            val calName = if (cal.optBoolean("primary")) "" else cal.optString("summary")
+            val calColor = cal.optString("backgroundColor")
             if (calId.isBlank() || SKIP_CALENDAR.containsMatchIn(calId)) continue
             val url = "$BASE/calendars/${enc(calId)}/events?singleEvents=true&orderBy=startTime" +
                 "&eventTypes=default&maxResults=2500" +
                 "&timeMin=${enc(Instant.ofEpochMilli(timeMin).toString())}" +
                 "&timeMax=${enc(Instant.ofEpochMilli(timeMax).toString())}" +
-                "&fields=${enc("items(id,recurringEventId,summary,start,end,status,eventType,attendees(self,responseStatus))")}"
+                "&fields=${enc("items(id,recurringEventId,summary,location,start,end,status,eventType,colorId,reminders(useDefault,overrides(minutes)),attendees(self,responseStatus))")}"
             val items = getJson(url, token).optJSONArray("items") ?: continue
             for (j in 0 until items.length()) {
-                toEvent(email, items.getJSONObject(j))?.let { out.put(it) }
+                toEvent(email, calName, calColor, items.getJSONObject(j))?.let { out.put(it) }
             }
         }
         return out
     }
 
-    private fun toEvent(email: String, e: JSONObject): JSONObject? {
+    private fun toEvent(email: String, calName: String, calColor: String, e: JSONObject): JSONObject? {
         if (e.optString("status") == "cancelled") return null
         val type = e.optString("eventType", "default")
         if (type.isNotEmpty() && type != "default") return null
@@ -103,7 +110,27 @@ object CalendarSync {
         } else {
             OffsetDateTime.parse(start.getString("dateTime")).toInstant().toEpochMilli()
         }
+        val end = e.optJSONObject("end")
+        val endMs = when {
+            end == null -> startMs
+            end.has("date") -> LocalDate.parse(end.getString("date")).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            end.has("dateTime") -> OffsetDateTime.parse(end.getString("dateTime")).toInstant().toEpochMilli()
+            else -> startMs
+        }
         val ev = JSONObject()
+        ev.put("end", endMs)
+        ev.put("email", email)
+        ev.put("calendar", calName)
+        ev.put("location", e.optString("location"))
+        // Notifications set on the event itself in Google Calendar (minutes before start).
+        val reminders = e.optJSONObject("reminders")
+        val overrides = reminders?.optJSONArray("overrides")
+        if (reminders != null && !reminders.optBoolean("useDefault", true) && overrides != null && overrides.length() > 0) {
+            val mins = org.json.JSONArray()
+            for (k in 0 until overrides.length()) mins.put(overrides.getJSONObject(k).optLong("minutes"))
+            ev.put("reminders", mins)
+        }
+        ev.put("color", EVENT_COLORS[e.optString("colorId")] ?: calColor.ifBlank { "#039BE5" })
         ev.put("key", email + "|" + e.optString("id"))
         if (e.has("recurringEventId")) ev.put("seriesKey", email + "|S|" + e.optString("recurringEventId"))
         ev.put("title", e.optString("summary").ifBlank { "(No title)" })

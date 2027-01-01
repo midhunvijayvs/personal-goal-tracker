@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#11161D</color>
+    <!-- App pages use the light theme; the alarm screen stays dark so it is easy to read at night. -->
+    <color name="bg">#F2F6F4</color>
+    <color name="alarm_bg">#11161D</color>
 </resources>

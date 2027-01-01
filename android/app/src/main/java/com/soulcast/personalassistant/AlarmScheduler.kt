@@ -23,8 +23,15 @@ object AlarmScheduler {
     const val EXTRA_START = "start"
     const val EXTRA_ALL_DAY = "allDay"
     const val EXTRA_TRIGGER = "trigger"
+    const val EXTRA_END = "end"
+    const val EXTRA_EMAIL = "email"
+    const val EXTRA_CALENDAR = "calendar"
+    const val EXTRA_LOCATION = "location"
+    const val EXTRA_COLOR = "color"
 
-    data class Alarm(val key: String, val title: String, val start: Long, val allDay: Boolean, val trigger: Long)
+    data class Alarm(val key: String, val title: String, val start: Long, val allDay: Boolean, val trigger: Long,
+                     val end: Long = start, val email: String = "", val calendar: String = "", val location: String = "",
+                     val color: String = "")
 
     fun computeAlarms(ctx: Context): List<Alarm> {
         val now = System.currentTimeMillis()
@@ -42,14 +49,24 @@ object AlarmScheduler {
                 if (off.optBoolean(key) || (series.isNotEmpty() && off.optBoolean(series))) continue
                 val start = e.optLong("start")
                 val allDay = e.optBoolean("allDay")
-                val trigger = if (allDay) {
-                    Calendar.getInstance().apply {
+                // The event's own Google Calendar notifications (e.g. "2 days before"); when it has
+                // none, the default from Settings (all-day events: 9:00 AM that day).
+                val own = e.optJSONArray("reminders")
+                val triggers = ArrayList<Long>()
+                if (own != null && own.length() > 0) {
+                    for (k in 0 until own.length()) triggers.add(start - own.optLong(k) * 60_000L)
+                } else if (allDay) {
+                    triggers.add(Calendar.getInstance().apply {
                         timeInMillis = start
                         set(Calendar.HOUR_OF_DAY, ALL_DAY_HOUR); set(Calendar.MINUTE, 0)
                         set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
-                    }.timeInMillis
-                } else start - reminderMin * 60_000L
-                if (trigger > now) out.add(Alarm(key, e.optString("title"), start, allDay, trigger))
+                    }.timeInMillis)
+                } else triggers.add(start - reminderMin * 60_000L)
+                for (trigger in triggers.distinct()) {
+                    if (trigger > now) out.add(Alarm(key, e.optString("title"), start, allDay, trigger,
+                        e.optLong("end", start), e.optString("email", email), e.optString("calendar"), e.optString("location"),
+                        e.optString("color")))
+                }
             }
         }
         // Snoozes and test alarms
@@ -60,7 +77,9 @@ object AlarmScheduler {
             val trigger = o.optLong("trigger")
             if (trigger > now) {
                 keep.put(o)
-                out.add(Alarm(o.optString("key"), o.optString("title"), o.optLong("start"), o.optBoolean("allDay"), trigger))
+                out.add(Alarm(o.optString("key"), o.optString("title"), o.optLong("start"), o.optBoolean("allDay"), trigger,
+                    o.optLong("end", o.optLong("start")), o.optString("email"), o.optString("calendar"), o.optString("location"),
+                    o.optString("color")))
             }
         }
         Prefs.put(ctx, Prefs.KEY_ONE_OFFS, keep.toString())
@@ -87,6 +106,9 @@ object AlarmScheduler {
                 .putExtra(EXTRA_KEY, a.key).putExtra(EXTRA_TITLE, a.title)
                 .putExtra(EXTRA_START, a.start).putExtra(EXTRA_ALL_DAY, a.allDay)
                 .putExtra(EXTRA_TRIGGER, a.trigger)
+                .putExtra(EXTRA_END, a.end).putExtra(EXTRA_EMAIL, a.email)
+                .putExtra(EXTRA_CALENDAR, a.calendar).putExtra(EXTRA_LOCATION, a.location)
+                .putExtra(EXTRA_COLOR, a.color)
             val pi = PendingIntent.getBroadcast(ctx, BASE_CODE + i, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             try {
@@ -104,10 +126,12 @@ object AlarmScheduler {
     }
 
     /** Adds a one-off alarm (snooze or test) and re-sets everything. */
-    fun addOneOff(ctx: Context, key: String, title: String, start: Long, allDay: Boolean, trigger: Long) {
+    fun addOneOff(ctx: Context, key: String, title: String, start: Long, allDay: Boolean, trigger: Long,
+                  end: Long = start, email: String = "", calendar: String = "", location: String = "", color: String = "") {
         val list = Prefs.arr(ctx, Prefs.KEY_ONE_OFFS)
         list.put(JSONObject().put("key", key).put("title", title).put("start", start)
-            .put("allDay", allDay).put("trigger", trigger))
+            .put("allDay", allDay).put("trigger", trigger).put("end", end).put("email", email)
+            .put("calendar", calendar).put("location", location).put("color", color))
         Prefs.put(ctx, Prefs.KEY_ONE_OFFS, list.toString())
         rescheduleAll(ctx)
     }

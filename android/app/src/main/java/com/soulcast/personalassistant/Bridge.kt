@@ -47,7 +47,11 @@ class Bridge(private val act: MainActivity) {
     @JavascriptInterface fun testAlarm(seconds: Int) {
         if (!act.pageIsOurs) return
         val at = System.currentTimeMillis() + seconds.coerceIn(3, 600) * 1000L
-        Thread { AlarmScheduler.addOneOff(ctx, "test|$at", "Test alarm", at, false, at) }.start()
+        val email = Prefs.accounts(ctx).firstOrNull() ?: ""
+        Thread {
+            AlarmScheduler.addOneOff(ctx, "test|$at", "Test alarm", at + 15 * 60_000L, false, at,
+                at + 75 * 60_000L, email, "", "This is how your event alarms will look")
+        }.start()
     }
 
     @JavascriptInterface fun print() {
