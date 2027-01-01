@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Personal Assistant</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#11161D">
+<meta name="theme-color" content="#F2F6F4">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,26 +18,34 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   :root{
-    --bg:#11161D;
-    --panel:#171F29;
-    --panel-light:#1F2A38;
-    --panel-hover:#243040;
-    --text:#E8ECEF;
-    --text-dim:#8A97A6;
-    --text-faint:#5A6672;
-    --teal:#2DD4BF;
-    --teal-dim:rgba(45,212,191,0.15);
-    --amber:#F2A94A;
-    --amber-dim:rgba(242,169,74,0.15);
-    --red:#F2555A;
-    --red-dim:rgba(242,85,90,0.15);
-    --border:#2A3645;
-    --radius:10px;
+    /* Light theme: mint-white surfaces, deep green ink, teal primary, indigo and amber accents */
+    --bg:#F2F6F4;
+    --panel:#FFFFFF;
+    --panel-light:#F1F6F4;
+    --panel-hover:#E5EFEB;
+    --text:#11312C;
+    --text-dim:#4F6B65;
+    --text-faint:#8AA09A;
+    --teal:#0E9F87;
+    --teal-dark:#0B7F6C;
+    --teal-dim:rgba(14,159,135,0.12);
+    --indigo:#4F5BD5;
+    --indigo-dim:rgba(79,91,213,0.11);
+    --amber:#D9820F;
+    --amber-dim:rgba(217,130,15,0.13);
+    --red:#D64550;
+    --red-dim:rgba(214,69,80,0.11);
+    --border:#DDE7E3;
+    --radius:12px;
+    --shadow:0 1px 2px rgba(17,49,44,0.05), 0 6px 18px rgba(17,49,44,0.06);
+    --hero:linear-gradient(135deg,#0E9F87 0%,#0B7F6C 55%,#1D5F7A 100%);
   }
   *{box-sizing:border-box;}
   body{margin:0;}
   html,body{
     background:var(--bg);
+    background-image:radial-gradient(1200px 500px at 100% -10%, rgba(14,159,135,0.10), transparent 60%), radial-gradient(900px 400px at -10% 110%, rgba(79,91,213,0.07), transparent 60%);
+    background-attachment:fixed;
     color:var(--text);
     font-family:'Inter',sans-serif;
     min-height:100vh;
@@ -89,14 +97,19 @@
     font-weight:500;
     transition:background .15s ease, border-color .15s ease;
   }
-  .btn:hover{background:var(--panel-hover);border-color:#38465a;}
+  .btn:hover{background:var(--panel-hover);border-color:#C9D8D2;}
   .btn-primary{
     background:var(--teal);
-    color:#0B1A18;
+    color:#fff;
     border:1px solid var(--teal);
     font-weight:600;
+    box-shadow:0 2px 8px rgba(14,159,135,0.25);
   }
-  .btn-primary:hover{background:#3fe0ca;}
+  .btn-primary:hover{background:var(--teal-dark);border-color:var(--teal-dark);}
+  .btn svg.ic{width:15px;height:15px;vertical-align:-3px;margin-right:5px;}
+  .btn.icon-only{padding:7px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;}
+  .btn.icon-only svg.ic{margin:0;width:17px;height:17px;}
+  svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;}
   .btn-ghost{
     background:transparent;
     border:1px solid var(--border);
@@ -122,6 +135,7 @@
   .stat{
     background:var(--panel);
     border:1px solid var(--border);
+    box-shadow:var(--shadow);
     border-radius:var(--radius);
     padding:16px 18px;
   }
@@ -143,6 +157,7 @@
   .upcoming{
     background:var(--panel);
     border:1px solid var(--border);
+    box-shadow:var(--shadow);
     border-radius:var(--radius);
     padding:16px 18px;
     margin-bottom:28px;
@@ -305,7 +320,7 @@
     font-size:12px;
     color:transparent;
   }
-  .check.checked{background:var(--teal);border-color:var(--teal);color:#0B1A18;}
+  .check.checked{background:var(--teal);border-color:var(--teal);color:#fff;}
   .sub-title{flex:1;font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .sub-title.done{color:var(--text-faint);text-decoration:line-through;}
   .sub-deadline{font-size:11.5px;color:var(--text-dim);flex-shrink:0;}
@@ -469,7 +484,8 @@
   .overlay{
     display:none;
     position:fixed;inset:0;
-    background:rgba(5,8,12,0.7);
+    background:rgba(17,49,44,0.35);
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
     align-items:center;justify-content:center;
     z-index:50;
     padding:20px;
@@ -478,7 +494,8 @@
   .modal{
     background:var(--panel);
     border:1px solid var(--border);
-    border-radius:14px;
+    box-shadow:0 20px 60px rgba(17,49,44,0.18);
+    border-radius:18px;
     width:100%;
     max-width:420px;
     padding:22px;
@@ -527,7 +544,7 @@
   .cal-cell{background:var(--panel);border:1px solid var(--border);border-radius:8px;min-height:52px;padding:5px 2px 4px;
     display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text);cursor:pointer;font:inherit;}
   .cal-cell.other{opacity:.4;}
-  .cal-cell.today .cal-num{background:var(--teal);color:#0b1117;border-radius:999px;padding:0 6px;font-weight:600;}
+  .cal-cell.today .cal-num{background:var(--teal);color:#fff;border-radius:999px;padding:0 6px;font-weight:600;}
   .cal-cell.sel{border-color:var(--teal);background:var(--panel-light);}
   .cal-num{font-size:13px;line-height:20px;}
   .cal-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;align-items:center;}
@@ -564,6 +581,87 @@
   body.is-native .cal-refresh-note .native-only{display:inline !important;}
   @media (max-width:600px){ .cal-refresh-note{text-align:left;} }
   .top-actions .btn{white-space:nowrap;}
+
+  /* ===== Light redesign ===== */
+  .app{padding:22px 18px 60px;}
+  header.top{align-items:center;flex-wrap:wrap;gap:10px 12px;margin-bottom:18px;padding-right:46px;}
+  header.top .title-block{flex:1;min-width:0;}
+  header.top h1{font-size:24px;color:var(--text);line-height:1.2;}
+  header.top .tagline{font-size:12.5px;margin-top:2px;}
+  header.top .top-actions{flex-wrap:wrap;}
+  .back-btn{width:38px;height:38px;border-radius:12px;background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow);
+    color:var(--text);display:inline-flex;align-items:center;justify-content:center;flex:none;}
+  .back-btn:hover{background:var(--panel-hover);}
+  .gear-btn{background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow);color:var(--text);border-radius:12px;width:40px;height:40px;top:calc(env(safe-area-inset-top, 0px) + 20px);right:18px;}
+  .gear-btn svg.ic{width:20px;height:20px;transition:transform .4s ease;}
+  .gear-btn:hover svg.ic{transform:rotate(60deg);}
+  .btn-icon svg.ic{width:16px;height:16px;}
+  .btn-icon{display:inline-flex;align-items:center;justify-content:center;}
+
+  .home-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-right:50px;}
+  .home-head .greet{font-size:13px;color:var(--text-dim);font-weight:500;}
+  .home-head h1{font-family:'Poppins',sans-serif;font-weight:600;font-size:24px;margin:2px 0 0;letter-spacing:-0.4px;line-height:1.15;}
+  .hero{background:var(--hero);border-radius:18px;padding:16px 16px 12px;color:#fff;box-shadow:0 10px 26px rgba(11,127,108,0.28);margin-bottom:14px;position:relative;overflow:hidden;}
+  .hero::after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,0.08);}
+  .hero .dashboard{grid-template-columns:repeat(3,1fr);gap:8px;margin:0;position:relative;z-index:1;}
+  .hero .stat{background:rgba(255,255,255,0.13);border:1px solid rgba(255,255,255,0.18);box-shadow:none;padding:10px 10px;border-radius:12px;}
+  .hero .stat .num{font-size:19px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .hero .stat .label{color:rgba(255,255,255,0.82);font-size:11px;margin-top:4px;}
+  .hero-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:11.5px;color:rgba(255,255,255,0.8);position:relative;z-index:1;}
+  .hero-foot .pill{background:rgba(255,255,255,0.92);color:var(--teal-dark);white-space:nowrap;}
+  .hero-foot .pill.overdue{color:var(--red);}
+
+  .nav-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px;}
+  .nav-card{min-width:0;padding:12px 8px 11px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px;
+    border-radius:14px;box-shadow:var(--shadow);transition:transform .12s ease, box-shadow .12s ease;}
+  .nav-card:hover{transform:translateY(-1px);background:var(--panel);box-shadow:0 2px 4px rgba(17,49,44,0.06),0 10px 24px rgba(17,49,44,0.09);}
+  .nav-card .nav-icon{width:40px;height:40px;border-radius:12px;background:var(--teal-dim);color:var(--teal-dark);display:flex;align-items:center;justify-content:center;font-size:0;}
+  .nav-card .nav-icon svg.ic{width:21px;height:21px;}
+  .nav-card .nav-label{font-size:13px;font-weight:600;margin-top:0;color:var(--text);}
+
+  .home-chart{padding:12px 16px;margin-bottom:12px;}
+  .home-chart h3{margin:0 0 6px;}
+  .home-donut{display:flex;align-items:center;gap:16px;justify-content:center;}
+  .home-donut svg{width:92px;height:92px;flex:none;}
+  .home-donut > div{flex-direction:column;gap:6px !important;margin-top:0 !important;align-items:flex-start;}
+  .app-footer{margin-top:10px;padding-top:10px;font-size:11px;border-top:none;}
+
+  .upcoming h3{color:var(--text);font-size:13.5px;}
+  .cal-refresh-note{display:flex;gap:6px;align-items:flex-start;text-align:left !important;margin:-8px 0 10px !important;}
+  .cal-refresh-note svg.ic{width:14px;height:14px;margin-top:2px;}
+  .cal-refresh-note span svg.ic{width:12px;height:12px;vertical-align:-1px;margin:0;}
+  .cal-cell{min-height:44px;border-radius:10px;padding:4px 2px 3px;gap:3px;}
+  .cal-cell.sel{background:var(--teal-dim);}
+  .cal-bell svg.ic{width:18px;height:18px;}
+  .cal-bell{color:var(--teal-dark);}
+  .cal-bell.off{color:var(--text-faint);opacity:1;}
+  .cal-ev-detail svg.ic{width:15px;height:15px;vertical-align:-3px;color:var(--teal-dark);}
+  .cal-status{margin:10px 2px 0;}
+
+  /* Settings as a full page */
+  #settingsOverlay{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;align-items:stretch;justify-content:center;overflow-y:auto;}
+  #settingsOverlay > .modal{max-width:760px;max-height:none;min-height:100%;border:none;box-shadow:none;border-radius:0;background:transparent;
+    padding:calc(env(safe-area-inset-top, 0px) + 22px) 18px 60px;overflow:visible;}
+  #settingsOverlay .settings-head{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+  #settingsOverlay .settings-head h2{margin:0;font-size:24px;}
+  #settingsOverlay .settings-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:4px 16px;margin-bottom:14px;}
+  #settingsOverlay .settings-card > .settings-row:first-child{border-top:none;}
+  #settingsOverlay .settings-section{padding:14px 4px 6px;}
+  body.settings-open .gear-btn{display:none;}
+  #settingsOverlay .settings-section{border-top:none;}
+  #settingsOverlay .settings-row .btn{white-space:nowrap;}
+  #settingsOverlay .settings-row > span:first-child{padding-right:10px;}
+  @media (max-width:600px){
+    .dashboard{grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;}
+    .hero .dashboard{grid-template-columns:repeat(3,1fr);}
+    .stat{padding:12px 14px;}
+    .stat .num{font-size:22px;}
+    .stat .label{font-size:12px;margin-top:5px;}
+    header.top .title-block{flex:1 1 calc(100% - 100px);}
+    header.top .top-actions{flex:1 1 100%;}
+    header.top .tagline{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  }
+
   /* Add event */
   .ce-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
   .ce-row > *{flex:1;min-width:0;}
@@ -665,7 +763,6 @@
     text-align:center;
   }
 
-  .top-actions{padding-right:46px;}
 
   @media (max-width:640px){
     .dashboard{grid-template-columns:repeat(2,1fr);}
@@ -680,7 +777,7 @@
   @media print{
     body > *:not(#printReport){display:none !important;}
     #printReport{display:block !important;}
-    body{background:#fff !important;}
+    html,body{background:#fff !important;background-image:none !important;}
   }
   #printReport{color:#111;font-family:Inter, "Noto Sans Malayalam", sans-serif;font-size:11px;background:#fff;}
   #printReport h1{font-family:'Poppins',sans-serif;font-size:20px;margin:0 0 2px;}
@@ -702,6 +799,7 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-alarm" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6M22 6l-3-3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol><symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol></defs></svg>
 
 <div id="signinGate">
   <img src="icon-192.png" alt="">
@@ -710,52 +808,52 @@
   <button class="btn btn-primary" id="signinGateBtn" style="display:none;">Sign in with Google</button>
   <div id="signinGateStatus">Connecting to Google…</div>
 </div>
-<button id="settingsBtn" class="gear-btn" title="Settings" aria-label="Settings">⚙</button>
+<button id="settingsBtn" class="gear-btn" title="Settings" aria-label="Settings"><svg class="ic"><use href="#i-settings"/></svg></button>
 
 <!-- Home Page -->
 <div class="app" id="page-home">
-  <header class="top">
+  <header class="home-head">
     <div>
+      <div class="greet" id="homeGreet">Hello</div>
       <h1 id="appHeading">Personal Assistant</h1>
-      <div class="tagline">Your goals, routines, finances and calendar, all in one place.</div>
-    </div>
-    <div class="top-actions">
-      <button class="btn btn-ghost btn-sm" data-guide="start" title="User guide">📖 Guide</button>
-      <span id="syncStatus" class="pill ok" style="cursor:pointer;" title="Click to open sync settings">Not connected</span>
     </div>
   </header>
 
-  <div class="dashboard" id="homeSummary"></div>
-
-  <div class="nav-grid">
-    <button class="nav-card" data-nav="page-goals"><div class="nav-icon">🎯</div><div class="nav-label">Goals</div></button>
-    <button class="nav-card" data-nav="page-routines"><div class="nav-icon">🔁</div><div class="nav-label">Routines</div></button>
-    <button class="nav-card" data-nav="page-financials"><div class="nav-icon">💰</div><div class="nav-label">Financials</div></button>
-    <button class="nav-card" data-nav="page-calendar"><div class="nav-icon">📅</div><div class="nav-label">Calendar</div></button>
-    <button class="nav-card" data-nav="page-report"><div class="nav-icon">📊</div><div class="nav-label">Monthly report</div></button>
+  <div class="hero">
+    <div class="dashboard" id="homeSummary"></div>
+    <div class="hero-foot">
+      <span>Goals, routines, money and calendar in one place</span>
+      <span id="syncStatus" class="pill ok" style="cursor:pointer;" title="Open sync settings">Not connected</span>
+    </div>
   </div>
 
-  <div class="upcoming" id="homeGoalsChartWrap" style="text-align:center;">
-    <h3 style="text-align:left;">This month at a glance — goals</h3>
+  <div class="nav-grid">
+    <button class="nav-card" data-nav="page-goals"><span class="nav-icon"><svg class="ic"><use href="#i-target"/></svg></span><span class="nav-label">Goals</span></button>
+    <button class="nav-card" data-nav="page-routines"><span class="nav-icon"><svg class="ic"><use href="#i-repeat"/></svg></span><span class="nav-label">Routines</span></button>
+    <button class="nav-card" data-nav="page-calendar"><span class="nav-icon"><svg class="ic"><use href="#i-calendar"/></svg></span><span class="nav-label">Calendar</span></button>
+    <button class="nav-card" data-nav="page-financials"><span class="nav-icon"><svg class="ic"><use href="#i-wallet"/></svg></span><span class="nav-label">Financials</span></button>
+    <button class="nav-card" data-nav="page-report"><span class="nav-icon"><svg class="ic"><use href="#i-chart"/></svg></span><span class="nav-label">Report</span></button>
+    <button class="nav-card" data-guide="start"><span class="nav-icon"><svg class="ic"><use href="#i-book"/></svg></span><span class="nav-label">Guide</span></button>
+  </div>
+
+  <div class="upcoming home-chart" id="homeGoalsChartWrap">
+    <h3>This month's goals</h3>
     <div id="homeGoalsChart"></div>
   </div>
 
-  <div class="app-footer">
-    <div>Midhun Vijay</div>
-    <div>Soulcast AI and Robotics pvt. ltd</div>
-  </div>
+  <div class="app-footer">Midhun Vijay · Soulcast AI and Robotics pvt. ltd</div>
 </div>
 
 <!-- Goals Page -->
 <div class="app" id="page-goals" style="display:none;">
   <header class="top">
-    <div>
-      <h1 style="font-size:24px;">Goals</h1>
+    <button class="back-btn" data-nav="page-home" aria-label="Back to Home" title="Home"><svg class="ic"><use href="#i-back"/></svg></button>
+    <div class="title-block">
+      <h1>Goals</h1>
       <div class="tagline">Your goals, broken down and on track.</div>
     </div>
     <div class="top-actions">
-      <button class="btn btn-ghost btn-sm" data-nav="page-home">← Home</button>
-      <button class="btn btn-ghost btn-sm help-btn" data-guide="goals" title="Help">?</button>
+      <button class="btn btn-ghost btn-sm icon-only" data-guide="goals" title="Help" aria-label="Help"><svg class="ic"><use href="#i-help"/></svg></button>
       <button class="btn btn-primary" id="newGoalBtn">+ New goal</button>
     </div>
   </header>
@@ -770,7 +868,7 @@
   <div class="controls">
     <div style="font-size:13px;color:var(--text-dim);" id="goalCount"></div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <button class="btn btn-ghost btn-sm" data-nav="page-report">📊 Monthly report</button>
+      <button class="btn btn-ghost btn-sm" data-nav="page-report"><svg class="ic"><use href="#i-chart"/></svg>Report</button>
       <select class="sort-select" id="sortSelect">
         <option value="deadline">Sort by deadline</option>
         <option value="priority">Sort by priority</option>
@@ -786,13 +884,13 @@
 <!-- Routines Page -->
 <div class="app" id="page-routines" style="display:none;">
   <header class="top">
-    <div>
-      <h1 style="font-size:24px;">Routines</h1>
+    <button class="back-btn" data-nav="page-home" aria-label="Back to Home" title="Home"><svg class="ic"><use href="#i-back"/></svg></button>
+    <div class="title-block">
+      <h1>Routines</h1>
       <div class="tagline">Recurring tasks you keep coming back to.</div>
     </div>
     <div class="top-actions">
-      <button class="btn btn-ghost btn-sm" data-nav="page-home">← Home</button>
-      <button class="btn btn-ghost btn-sm help-btn" data-guide="routines" title="Help">?</button>
+      <button class="btn btn-ghost btn-sm icon-only" data-guide="routines" title="Help" aria-label="Help"><svg class="ic"><use href="#i-help"/></svg></button>
       <button class="btn btn-primary" id="newRoutineBtn">+ New routine</button>
     </div>
   </header>
@@ -801,7 +899,7 @@
 
   <div class="controls">
     <div style="font-size:13px;color:var(--text-dim);" id="routineCount"></div>
-    <button class="btn btn-ghost btn-sm" data-nav="page-report">📊 Monthly report</button>
+    <button class="btn btn-ghost btn-sm" data-nav="page-report"><svg class="ic"><use href="#i-chart"/></svg>Report</button>
   </div>
 
   <div id="routineList"></div>
@@ -810,49 +908,49 @@
 <!-- Calendar Page -->
 <div class="app" id="page-calendar" style="display:none;">
   <header class="top">
-    <div>
-      <h1 style="font-size:24px;">Calendar</h1>
+    <button class="back-btn" data-nav="page-home" aria-label="Back to Home" title="Home"><svg class="ic"><use href="#i-back"/></svg></button>
+    <div class="title-block">
+      <h1>Calendar</h1>
       <div class="tagline">Your events from Google Calendar, with alarms.</div>
     </div>
     <div class="top-actions">
-      <button class="btn btn-ghost btn-sm" data-nav="page-home">← Home</button>
-      <button class="btn btn-ghost btn-sm help-btn" data-guide="calendar" title="Help">?</button>
-      <button class="btn btn-ghost btn-sm" id="calRefreshBtn" title="Reload events">⟳ Refresh</button>
-      <button class="btn btn-primary btn-sm" data-cal-add>+ Add event</button>
+      <button class="btn btn-ghost btn-sm icon-only" data-guide="calendar" title="Help" aria-label="Help"><svg class="ic"><use href="#i-help"/></svg></button>
+      <button class="btn btn-ghost btn-sm icon-only" id="calRefreshBtn" title="Refresh now" aria-label="Refresh"><svg class="ic"><use href="#i-refresh"/></svg></button>
+      <button class="btn btn-primary btn-sm" data-cal-add><svg class="ic"><use href="#i-plus"/></svg>Event</button>
     </div>
   </header>
-  <div class="cal-refresh-note">ⓘ Events update by themselves when you open the app, every 5 minutes, and when you come back to it. You don't need to tap <b>⟳ Refresh</b>; use it only to see a change you just made right away.<span class="native-only"> Phone alarms follow changes within 15 minutes, or at once when you open the app.</span></div>
+  <div class="cal-refresh-note"><svg class="ic"><use href="#i-info"/></svg><span>Updates by itself on open, every 5 min and when you return. Tap <svg class="ic"><use href="#i-refresh"/></svg> only to see a change instantly.<span class="native-only"> Phone alarms follow within 15 min.</span></span></div>
 
   <div class="cal-head">
     <div class="cal-month" id="calMonthLabel"></div>
     <div class="cal-nav">
-      <button class="btn btn-ghost btn-sm" id="calPrev" aria-label="Previous month">‹</button>
+      <button class="btn btn-ghost btn-sm icon-only" id="calPrev" aria-label="Previous month"><svg class="ic"><use href="#i-chev-l"/></svg></button>
       <button class="btn btn-ghost btn-sm" id="calTodayBtn">Today</button>
-      <button class="btn btn-ghost btn-sm" id="calNext" aria-label="Next month">›</button>
+      <button class="btn btn-ghost btn-sm icon-only" id="calNext" aria-label="Next month"><svg class="ic"><use href="#i-chev-r"/></svg></button>
     </div>
   </div>
   <div class="cal-grid" id="calGrid"></div>
-  <div class="cal-status" id="calStatus"></div>
 
   <div class="upcoming">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
       <h3 id="calDayLabel" style="margin:0;"></h3>
-      <button class="btn btn-ghost btn-sm" data-cal-add data-cal-add-day>+ Add on this day</button>
+      <button class="btn btn-ghost btn-sm" data-cal-add data-cal-add-day><svg class="ic"><use href="#i-plus"/></svg>Add</button>
     </div>
     <div id="calDayList"></div>
   </div>
+  <div class="cal-status" id="calStatus"></div>
 </div>
 
 <!-- Financials Page -->
 <div class="app" id="page-financials" style="display:none;">
   <header class="top">
-    <div>
-      <h1 style="font-size:24px;">Financials</h1>
+    <button class="back-btn" data-nav="page-home" aria-label="Back to Home" title="Home"><svg class="ic"><use href="#i-back"/></svg></button>
+    <div class="title-block">
+      <h1>Financials</h1>
       <div class="tagline">All your personal liquid cash, in one place.</div>
     </div>
     <div class="top-actions">
-      <button class="btn btn-ghost btn-sm" data-nav="page-home">← Home</button>
-      <button class="btn btn-ghost btn-sm help-btn" data-guide="finance" title="Help">?</button>
+      <button class="btn btn-ghost btn-sm icon-only" data-guide="finance" title="Help" aria-label="Help"><svg class="ic"><use href="#i-help"/></svg></button>
       <button class="btn btn-primary" id="addTxnBtn">+ Add transaction</button>
     </div>
   </header>
@@ -863,8 +961,8 @@
     <div style="font-size:13px;color:var(--text-dim);" id="txnCount"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn btn-ghost btn-sm" id="manageBalancesBtn">Starting balances</button>
-      <button class="btn btn-ghost btn-sm" id="exportTxnBtn">⬇ Export PDF</button>
-      <button class="btn btn-ghost btn-sm" data-nav="page-report">📊 Monthly report</button>
+      <button class="btn btn-ghost btn-sm" id="exportTxnBtn"><svg class="ic"><use href="#i-download"/></svg>PDF</button>
+      <button class="btn btn-ghost btn-sm" data-nav="page-report"><svg class="ic"><use href="#i-chart"/></svg>Report</button>
     </div>
   </div>
 
@@ -874,11 +972,11 @@
 <!-- Monthly Report Page -->
 <div class="app" id="page-report" style="display:none;">
   <header class="top">
-    <div>
-      <h1 style="font-size:24px;">Monthly report</h1>
+    <button class="back-btn" data-nav="page-home" aria-label="Back to Home" title="Home"><svg class="ic"><use href="#i-back"/></svg></button>
+    <div class="title-block">
+      <h1>Monthly report</h1>
     </div>
     <div class="top-actions">
-      <button class="btn btn-ghost btn-sm" data-nav="page-home">← Home</button>
     </div>
   </header>
 
@@ -1145,7 +1243,7 @@
       Soulcast AI and Robotics pvt. ltd
     </p>
     <div class="modal-actions">
-      <button class="btn btn-ghost" data-guide="start">📖 User guide</button>
+      <button class="btn btn-ghost" data-guide="start"><svg class="ic"><use href="#i-book"/></svg>User guide</button>
       <button class="btn btn-primary" id="aboutCloseBtn">Close</button>
     </div>
   </div>
@@ -1534,7 +1632,12 @@
 
 <div class="overlay" id="settingsOverlay">
   <div class="modal">
-    <h2>Settings</h2>
+    <div class="settings-head">
+      <button class="back-btn" id="settingsCloseBtn" aria-label="Back" title="Back"><svg class="ic"><use href="#i-back"/></svg></button>
+      <h2>Settings</h2>
+    </div>
+    <div class="settings-section">General</div>
+    <div class="settings-card">
     <div class="settings-row">
       <span>Your name</span>
       <input type="text" id="userNameInput" class="num-input" style="width:140px;text-align:left;" placeholder="e.g. Midhun">
@@ -1564,7 +1667,9 @@
       <span id="notifPermLabel">Phone/browser notifications: not enabled</span>
       <button class="btn btn-sm btn-ghost" id="enableNotifBtn">Enable</button>
     </div>
+    </div>
     <div class="settings-section">Calendar</div>
+    <div class="settings-card">
     <div id="calAccountsList"></div>
     <div class="settings-row">
       <span>Connect a Google account's calendar<br><span class="field-hint" id="calConnectStatus"></span></span>
@@ -1592,7 +1697,9 @@
     <div class="settings-row web-only">
       <span class="field-hint" style="margin:0;">Alarms ring only in the Android app. An event with its own notifications in Google Calendar (e.g. 2 days before) rings at those times instead. All-day events ring at 9:00 AM that day.</span>
     </div>
+    </div>
     <div class="settings-section">Finances</div>
+    <div class="settings-card">
     <div class="settings-row" style="border-top:none;">
       <span>Transaction categories</span>
       <button class="btn btn-sm btn-ghost" id="editCategoriesBtn">Edit</button>
@@ -1602,21 +1709,21 @@
       <button class="btn btn-sm btn-ghost" id="importTxnBtn">Import</button>
       <input type="file" id="importTxnFile" accept=".json,.csv,application/json,text/csv" style="display:none;">
     </div>
-    <div class="settings-section"></div>
+    </div>
+    <div class="settings-section">App</div>
+    <div class="settings-card">
     <div class="settings-row" style="border-top:none;">
       <span>About this app</span>
       <button class="btn btn-sm btn-ghost" id="aboutBtn">About</button>
     </div>
     <div class="settings-row">
       <span>User guide: how everything works</span>
-      <button class="btn btn-sm btn-ghost" data-guide="start">📖 Open</button>
+      <button class="btn btn-sm btn-ghost" data-guide="start"><svg class="ic"><use href="#i-book"/></svg>Open</button>
     </div>
     <div class="settings-row">
       <span style="color:var(--red);">Clear all data</span>
       <button class="btn btn-sm btn-ghost" id="clearDataBtn" style="border-color:var(--red);color:var(--red);">Clear</button>
     </div>
-    <div class="modal-actions">
-      <button class="btn btn-primary" id="settingsCloseBtn">Done</button>
     </div>
   </div>
 </div>
@@ -2164,11 +2271,10 @@
   function renderHeading(){
     var h1 = document.getElementById("appHeading");
     var name = (state.settings.userName || "").trim();
-    if(name){
-      h1.innerHTML = escapeHtml(name) + "&rsquo;s<br>Personal Assistant";
-    } else {
-      h1.textContent = "Personal Assistant";
-    }
+    h1.textContent = "Personal Assistant";
+    var hr = new Date().getHours();
+    var part = hr < 12 ? "Good morning" : (hr < 17 ? "Good afternoon" : "Good evening");
+    document.getElementById("homeGreet").textContent = part + (name ? ", " + name : "");
   }
 
   function render(){
@@ -2342,8 +2448,8 @@
               '<div class="progress-pct">'+pct+'%</div>' +
             '</div>' +
             '<div class="goal-actions">' +
-              '<button class="btn-icon" data-action="edit-goal" data-goal="'+g.id+'" title="Edit">✎</button>' +
-              '<button class="btn-icon" data-action="delete-goal" data-goal="'+g.id+'" title="Delete">🗑</button>' +
+              '<button class="btn-icon" data-action="edit-goal" data-goal="'+g.id+'" title="Edit"><svg class="ic"><use href="#i-edit"/></svg></button>' +
+              '<button class="btn-icon" data-action="delete-goal" data-goal="'+g.id+'" title="Delete"><svg class="ic"><use href="#i-trash"/></svg></button>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -2367,8 +2473,8 @@
       (s.deadline && !s.done ? '<span class="pill '+pillCls+'">'+formatDeadline(s.deadline)+'</span>' : '') +
       '<input type="number" class="sub-pct" min="0" max="100" value="'+(s.done?100:(s.manualPct||0))+'" '+(s.done?"disabled":"")+' data-action="sub-pct" data-goal="'+g.id+'" data-sub="'+s.id+'" title="Completion %">' +
       '<div class="sub-actions">' +
-        '<button class="btn-icon" data-action="edit-sub" data-goal="'+g.id+'" data-sub="'+s.id+'" title="Edit">✎</button>' +
-        '<button class="btn-icon" data-action="delete-sub" data-goal="'+g.id+'" data-sub="'+s.id+'" title="Delete">🗑</button>' +
+        '<button class="btn-icon" data-action="edit-sub" data-goal="'+g.id+'" data-sub="'+s.id+'" title="Edit"><svg class="ic"><use href="#i-edit"/></svg></button>' +
+        '<button class="btn-icon" data-action="delete-sub" data-goal="'+g.id+'" data-sub="'+s.id+'" title="Delete"><svg class="ic"><use href="#i-trash"/></svg></button>' +
       '</div>' +
     '</div>';
   }
@@ -2576,9 +2682,15 @@
     settingsOverlay.classList.add("show");
   }
   document.getElementById("settingsBtn").onclick = openSettings;
+  // Settings is a full page: hide the floating gear while it is open and start at the top.
+  new MutationObserver(function(){
+    var open = settingsOverlay.classList.contains("show");
+    document.body.classList.toggle("settings-open", open);
+    if(open) settingsOverlay.scrollTop = 0;
+  }).observe(settingsOverlay, { attributes: true, attributeFilter: ["class"] });
   document.getElementById("syncStatus").onclick = openSettings;
   document.getElementById("settingsCloseBtn").onclick = function(){ settingsOverlay.classList.remove("show"); };
-  settingsOverlay.onclick = function(e){ if(e.target === settingsOverlay) settingsOverlay.classList.remove("show"); };
+  // full-page Settings: no click-outside-to-close
 
   document.getElementById("userNameInput").onchange = function(e){
     state.settings.userName = e.target.value.trim();
@@ -2862,9 +2974,9 @@
   function buildDonut(stats){
     var total = stats.total || 1;
     var parts = [
-      {v: stats.onTime, c: "#2DD4BF"},
-      {v: stats.late, c: "#F2555A"},
-      {v: stats.pending, c: "#F2A94A"}
+      {v: stats.onTime, c: "#0E9F87"},
+      {v: stats.late, c: "#D64550"},
+      {v: stats.pending, c: "#E9A23B"}
     ];
     var r = 50, cx = 64, cy = 64, circumference = 2*Math.PI*r;
     var offset = 0;
@@ -2878,17 +2990,17 @@
       return circle;
     }).join("");
     return '<svg viewBox="0 0 128 128" width="150" height="150">' +
-      '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="#2A3645" stroke-width="16" />' +
+      '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="#E5EFEB" stroke-width="16" />' +
       circles +
-      '<text x="64" y="70" text-anchor="middle" fill="#E8ECEF" font-size="22" font-family="Poppins, sans-serif">'+stats.total+'</text>' +
+      '<text x="64" y="70" text-anchor="middle" fill="#11312C" font-size="24" font-weight="600" font-family="Poppins, sans-serif">'+stats.total+'</text>' +
     '</svg>';
   }
 
   function donutLegend(stats){
     return '<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-size:12px;color:var(--text-dim);">' +
-      '<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2DD4BF;margin-right:5px;"></span>On time ('+stats.onTime+')</span>' +
-      '<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#F2555A;margin-right:5px;"></span>Late ('+stats.late+')</span>' +
-      '<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#F2A94A;margin-right:5px;"></span>Pending ('+stats.pending+')</span>' +
+      '<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#0E9F87;margin-right:5px;"></span>On time ('+stats.onTime+')</span>' +
+      '<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#D64550;margin-right:5px;"></span>Late ('+stats.late+')</span>' +
+      '<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#E9A23B;margin-right:5px;"></span>Pending ('+stats.pending+')</span>' +
     '</div>';
   }
 
@@ -3055,8 +3167,8 @@
             '</div>' +
             doneBtn +
             '<div class="goal-actions">' +
-              '<button class="btn-icon" data-action="edit-routine" data-routine="'+r.id+'" title="Edit">✎</button>' +
-              '<button class="btn-icon" data-action="delete-routine" data-routine="'+r.id+'" title="Delete">🗑</button>' +
+              '<button class="btn-icon" data-action="edit-routine" data-routine="'+r.id+'" title="Edit"><svg class="ic"><use href="#i-edit"/></svg></button>' +
+              '<button class="btn-icon" data-action="delete-routine" data-routine="'+r.id+'" title="Delete"><svg class="ic"><use href="#i-trash"/></svg></button>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -3235,8 +3347,8 @@
             '<div class="goal-meta"><span>'+escapeHtml(t.category)+'</span><span>'+escapeHtml(t.mode)+'</span><span>'+formatDateShort(t.date)+'</span></div>' +
             '<div style="font-family:\'Poppins\',sans-serif;font-weight:600;color:'+color+';white-space:nowrap;">'+(isIn?'+':'-')+'₹'+t.amount.toFixed(2)+'</div>' +
             '<div class="goal-actions">' +
-              '<button class="btn-icon" data-action="edit-txn" data-txn="'+t.id+'" title="Edit">✎</button>' +
-              '<button class="btn-icon" data-action="delete-txn" data-txn="'+t.id+'" title="Delete">🗑</button>' +
+              '<button class="btn-icon" data-action="edit-txn" data-txn="'+t.id+'" title="Edit"><svg class="ic"><use href="#i-edit"/></svg></button>' +
+              '<button class="btn-icon" data-action="delete-txn" data-txn="'+t.id+'" title="Delete"><svg class="ic"><use href="#i-trash"/></svg></button>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -3377,7 +3489,7 @@
     el.innerHTML = list.map(function(b){
       return '<div class="mini-list-row"><span>'+escapeHtml(b.label)+'</span>' +
         '<span style="display:flex;align-items:center;gap:10px;">'+formatMoney(b.amount)+
-        '<button class="btn-icon" data-action="delete-balance" data-balance="'+b.id+'" title="Delete">🗑</button></span></div>';
+        '<button class="btn-icon" data-action="delete-balance" data-balance="'+b.id+'" title="Delete"><svg class="ic"><use href="#i-trash"/></svg></button></span></div>';
     }).join("");
     el.querySelectorAll('[data-action="delete-balance"]').forEach(function(btn){
       btn.onclick = function(){
@@ -3419,7 +3531,7 @@
     }
     el.innerHTML = list.map(function(c, i){
       return '<div class="mini-list-row"><span>'+escapeHtml(c)+'</span>' +
-        '<button class="btn-icon" data-cat-index="'+i+'" title="Delete">🗑</button></div>';
+        '<button class="btn-icon" data-cat-index="'+i+'" title="Delete"><svg class="ic"><use href="#i-trash"/></svg></button></div>';
     }).join("");
     el.querySelectorAll("[data-cat-index]").forEach(function(btn){
       btn.onclick = function(){
@@ -3780,7 +3892,7 @@
 
     var gS = tallyGoalsForMonth(new Date()).goalStats;
     document.getElementById("homeGoalsChart").innerHTML =
-      (gS.total > 0 ? buildDonut(gS) + donutLegend(gS) : '<div class="upcoming-empty">No goals have a deadline this month.</div>');
+      (gS.total > 0 ? '<div class="home-donut">' + buildDonut(gS) + donutLegend(gS) + '</div>' : '<div class="upcoming-empty">No goals have a deadline this month.</div>');
   }
 
   // ---------- Monthly report (covers goals, routines, financials) ----------
@@ -3845,7 +3957,7 @@
     document.getElementById("reportFinanceCategories").innerHTML = renderCategoryReport(m);
   }
 
-  var RR_COLORS = { achieved:"#3FB950", missed:"#F2555A", none:"#3A4656", upcoming:"#8A97A6" };
+  var RR_COLORS = { achieved:"#0E9F87", missed:"#D64550", none:"#D5E0DC", upcoming:"#A9BAB5" };
   var RR_LABELS = { achieved:"Achieved", missed:"Missed", none:"Not scheduled", upcoming:"Upcoming" };
 
   function renderRoutineReport(r, periods, c){
@@ -3880,8 +3992,8 @@
     var svg = '<svg class="rr-plot" viewBox="0 0 '+width+' '+height+'" style="max-width:'+(isDaily ? 640 : Math.max(320, width))+'px;" role="img">';
     rows.forEach(function(row, i){
       var y = top + i*rowH + rowH/2;
-      svg += '<line x1="'+left+'" y1="'+y+'" x2="'+(width-right)+'" y2="'+y+'" stroke="#2A3645" stroke-width="1" />';
-      svg += '<text x="'+(left-10)+'" y="'+(y+5)+'" text-anchor="end" fill="#8A97A6" font-size="'+fs+'" font-family="Inter, sans-serif">'+RR_LABELS[row]+'</text>';
+      svg += '<line x1="'+left+'" y1="'+y+'" x2="'+(width-right)+'" y2="'+y+'" stroke="#DDE7E3" stroke-width="1" />';
+      svg += '<text x="'+(left-10)+'" y="'+(y+5)+'" text-anchor="end" fill="#4F6B65" font-size="'+fs+'" font-family="Inter, sans-serif">'+RR_LABELS[row]+'</text>';
     });
     var dayN = periods.length;
     periods.forEach(function(p, i){
@@ -3896,7 +4008,7 @@
       }
       var d = i+1;
       if(!isDaily || d === 1 || d === dayN || (d % 5 === 0 && d <= dayN - 2)){
-        svg += '<text x="'+x+'" y="'+(height-10)+'" text-anchor="middle" fill="#5A6672" font-size="'+(fs-1)+'" font-family="Inter, sans-serif">'+escapeHtml(p.label)+'</text>';
+        svg += '<text x="'+x+'" y="'+(height-10)+'" text-anchor="middle" fill="#8AA09A" font-size="'+(fs-1)+'" font-family="Inter, sans-serif">'+escapeHtml(p.label)+'</text>';
       }
     });
     svg += '</svg>';
@@ -4169,7 +4281,7 @@
             '<div class="cal-ev-main"><div class="cal-ev-title">'+escapeHtml(e.title)+'</div>' +
             '<div class="cal-ev-sub">'+when + (e.location ? ' · ' + escapeHtml(e.location) : '') + '</div>' +
             '<div class="cal-ev-acct">' + escapeHtml(e.email) + (e.calName ? ' · ' + escapeHtml(e.calName) : '') + '</div></div>' +
-            (past ? '' : '<button class="btn-icon cal-bell' + (on ? '' : ' off') + '" data-bell="'+escapeHtml(e.key)+'" title="' + (on ? 'Alarm on' : 'Alarm off') + '">' + (on ? '🔔' : '🔕') + '</button>') +
+            (past ? '' : '<button class="btn-icon cal-bell' + (on ? '' : ' off') + '" data-bell="'+escapeHtml(e.key)+'" title="' + (on ? 'Alarm on' : 'Alarm off') + '">' + (on ? '<svg class="ic"><use href="#i-bell"/></svg>' : '<svg class="ic"><use href="#i-bell-off"/></svg>') + '</button>') +
           '</div>';
         }).join("");
   }
@@ -4245,7 +4357,7 @@
     row.style.marginBottom = "6px";
     row.innerHTML = '<input type="number" min="0" value="' + n + '">' +
       '<select><option value="m">minutes before</option><option value="h">hours before</option><option value="d">days before</option><option value="w">weeks before</option></select>' +
-      '<button class="btn btn-ghost btn-sm" title="Remove">✕</button>';
+      '<button class="btn btn-ghost btn-sm icon-only" title="Remove"><svg class="ic"><use href="#i-x"/></svg></button>';
     row.querySelector("select").value = unit;
     row.querySelector("button").onclick = function(){ row.remove(); };
     ceEl("ceReminders").appendChild(row);
@@ -4474,8 +4586,8 @@
     document.getElementById("calEvBody").innerHTML =
       '<div class="cal-ev-detail">' + escapeHtml(when) + '</div>' +
       '<div class="cal-ev-detail"><span class="cal-dot" style="background:'+evColor(ev)+'"></span> ' + escapeHtml(ev.email) + (ev.calName ? ' · ' + escapeHtml(ev.calName) : '') + '</div>' +
-      (ev.location ? '<div class="cal-ev-detail">📍 ' + escapeHtml(ev.location) + '</div>' : '') +
-      '<div class="cal-ev-detail">⏰ ' + escapeHtml(alarmTimesText(ev)) + '</div>' +
+      (ev.location ? '<div class="cal-ev-detail"><svg class="ic"><use href="#i-pin"/></svg> ' + escapeHtml(ev.location) + '</div>' : '') +
+      '<div class="cal-ev-detail"><svg class="ic"><use href="#i-alarm"/></svg> ' + escapeHtml(alarmTimesText(ev)) + '</div>' +
       (ev.description ? '<div class="cal-ev-desc">' + escapeHtml(ev.description.replace(/<[^>]+>/g, " ")) + '</div>' : '');
     var link = document.getElementById("calEvOpenLink");
     link.style.display = ev.link ? "" : "none";
