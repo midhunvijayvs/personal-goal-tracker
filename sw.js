@@ -2,7 +2,7 @@
 // (and still opens, just without fresh data) even with a flaky connection.
 // Your actual goal data lives in Google Drive, not in this cache.
 
-var CACHE_NAME = "personal-assistant-shell-v13";
+var CACHE_NAME = "personal-assistant-shell-v15";
 var SHELL_FILES = [
   "./index.html",
   "./manifest.webmanifest",
@@ -13,7 +13,8 @@ var SHELL_FILES = [
 self.addEventListener("install", function(event){
   event.waitUntil(
     caches.open(CACHE_NAME).then(function(cache){
-      return cache.addAll(SHELL_FILES);
+      // "reload" skips the browser cache so a new version really fetches the new files
+      return cache.addAll(SHELL_FILES.map(function(u){ return new Request(u, { cache: "reload" }); }));
     })
   );
   self.skipWaiting();
@@ -37,6 +38,8 @@ self.addEventListener("fetch", function(event){
   if(url.indexOf("google") !== -1 || url.indexOf("googleapis") !== -1 || url.indexOf("gstatic") !== -1){
     return;
   }
+  // Pull-to-refresh asks for "?nocache=…" to see whether a newer version is online.
+  if(url.indexOf("nocache=") !== -1) return;
   event.respondWith(
     caches.match(event.request).then(function(cached){
       var network = fetch(event.request).then(function(resp){
