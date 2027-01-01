@@ -519,6 +519,46 @@
     margin-top:18px;
   }
 
+  /* Calendar page */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 12px;}
+  .cal-head .cal-month{font-family:'Fraunces',serif;font-size:19px;font-weight:600;}
+  .cal-head .cal-nav{display:flex;gap:6px;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .cal-dow{font-size:11px;color:var(--text-faint);text-align:center;padding:2px 0 4px;}
+  .cal-cell{background:var(--panel);border:1px solid var(--border);border-radius:8px;min-height:52px;padding:5px 2px 4px;
+    display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text);cursor:pointer;font:inherit;}
+  .cal-cell.other{opacity:.4;}
+  .cal-cell.today .cal-num{background:var(--teal);color:#0b1117;border-radius:999px;padding:0 6px;font-weight:600;}
+  .cal-cell.sel{border-color:var(--teal);background:var(--panel-light);}
+  .cal-num{font-size:13px;line-height:20px;}
+  .cal-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;align-items:center;}
+  .cal-dot{display:inline-block;width:7px;height:7px;border-radius:50%;vertical-align:middle;}
+  .cal-more{font-size:9.5px;color:var(--text-dim);}
+  .cal-status{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;color:var(--text-dim);margin:12px 0 4px;}
+  .cal-status a{color:var(--teal);}
+  .cal-acct{display:inline-flex;align-items:center;gap:6px;}
+  .cal-updated{color:var(--text-faint);}
+  .cal-ev{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid var(--border);cursor:pointer;}
+  .cal-ev:first-child{border-top:none;}
+  .cal-bar{width:4px;align-self:stretch;border-radius:3px;min-height:32px;}
+  .cal-ev-main{flex:1;min-width:0;}
+  .cal-ev-title{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;}
+  .cal-ev-sub{font-size:12px;color:var(--text-dim);margin-top:2px;}
+  .cal-bell{font-size:17px;}
+  .cal-bell.off{opacity:.55;}
+  .cal-ev-detail{font-size:13.5px;color:var(--text-dim);margin-bottom:8px;}
+  .cal-ev-desc{font-size:13px;color:var(--text-dim);white-space:pre-wrap;max-height:160px;overflow:auto;background:var(--panel-light);border-radius:8px;padding:8px 10px;margin:4px 0 10px;}
+  .perm-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border);font-size:13.5px;}
+  .perm-row:first-child{border-top:none;}
+  .perm-mark{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none;}
+  .perm-mark.ok{background:var(--teal-dim);color:var(--teal);}
+  .perm-mark.bad{background:var(--red-dim);color:var(--red);}
+  .perm-text{flex:1;}
+  .perm-next{font-size:12.5px;color:var(--text-dim);padding:3px 0;}
+  .native-only{display:none !important;}
+  body.is-native .native-only{display:flex !important;}
+  body.is-native .web-only{display:none !important;}
+
   /* Settings */
   .settings-row{
     display:flex;
@@ -634,7 +674,7 @@
   <header class="top">
     <div>
       <h1 id="appHeading">Personal Assistant</h1>
-      <div class="tagline">Your goals, routines, and finances, all in one place.</div>
+      <div class="tagline">Your goals, routines, finances and calendar, all in one place.</div>
     </div>
     <div class="top-actions">
       <span id="syncStatus" class="pill ok" style="cursor:pointer;" title="Click to open sync settings">Not connected</span>
@@ -647,6 +687,7 @@
     <button class="nav-card" data-nav="page-goals"><div class="nav-icon">🎯</div><div class="nav-label">Goals</div></button>
     <button class="nav-card" data-nav="page-routines"><div class="nav-icon">🔁</div><div class="nav-label">Routines</div></button>
     <button class="nav-card" data-nav="page-financials"><div class="nav-icon">💰</div><div class="nav-label">Financials</div></button>
+    <button class="nav-card" data-nav="page-calendar"><div class="nav-icon">📅</div><div class="nav-label">Calendar</div></button>
     <button class="nav-card" data-nav="page-report"><div class="nav-icon">📊</div><div class="nav-label">Monthly report</div></button>
   </div>
 
@@ -718,6 +759,36 @@
   </div>
 
   <div id="routineList"></div>
+</div>
+
+<!-- Calendar Page -->
+<div class="app" id="page-calendar" style="display:none;">
+  <header class="top">
+    <div>
+      <h1 style="font-size:24px;">Calendar</h1>
+      <div class="tagline">Your events from Google Calendar, with alarms.</div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-ghost btn-sm" data-nav="page-home">← Home</button>
+      <button class="btn btn-ghost btn-sm" id="calRefreshBtn" title="Reload events">⟳ Refresh</button>
+    </div>
+  </header>
+
+  <div class="cal-head">
+    <div class="cal-month" id="calMonthLabel"></div>
+    <div class="cal-nav">
+      <button class="btn btn-ghost btn-sm" id="calPrev" aria-label="Previous month">‹</button>
+      <button class="btn btn-ghost btn-sm" id="calTodayBtn">Today</button>
+      <button class="btn btn-ghost btn-sm" id="calNext" aria-label="Next month">›</button>
+    </div>
+  </div>
+  <div class="cal-grid" id="calGrid"></div>
+  <div class="cal-status" id="calStatus"></div>
+
+  <div class="upcoming">
+    <h3 id="calDayLabel"></h3>
+    <div id="calDayList"></div>
+  </div>
 </div>
 
 <!-- Financials Page -->
@@ -1027,6 +1098,39 @@
 </div>
 
 <!-- Settings Modal -->
+<div class="overlay" id="calEventOverlay">
+  <div class="modal">
+    <h2 id="calEvTitle"></h2>
+    <div id="calEvBody"></div>
+    <div class="settings-row" id="calEvAlarmRow">
+      <span>Alarm for this event</span>
+      <div class="toggle" id="calEvAlarmToggle"><div class="knob"></div></div>
+    </div>
+    <div class="settings-row" id="calEvSeriesRow">
+      <span>Alarms for every event in this series</span>
+      <div class="toggle" id="calEvSeriesToggle"><div class="knob"></div></div>
+    </div>
+    <div class="field-hint" id="calEvPastNote">This event has already started.</div>
+    <div class="modal-actions">
+      <a class="btn btn-ghost" id="calEvOpenLink" target="_blank" rel="noopener" style="text-decoration:none;">Open in Google Calendar</a>
+      <button class="btn btn-primary" id="calEvCloseBtn">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="permOverlay" style="z-index:60;">
+  <div class="modal">
+    <h2>Phone alarm permissions</h2>
+    <div class="field-hint" style="margin:-4px 0 10px;">Everything here needs a green tick for alarms to ring on time, with the app closed and over the lock screen.</div>
+    <div id="permList"></div>
+    <div id="permNextAlarms"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="permTestBtn">Test alarm</button>
+      <button class="btn btn-primary" id="permCloseBtn">Done</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="settingsOverlay">
   <div class="modal">
     <h2>Settings</h2>
@@ -1059,6 +1163,31 @@
       <span id="notifPermLabel">Phone/browser notifications: not enabled</span>
       <button class="btn btn-sm btn-ghost" id="enableNotifBtn">Enable</button>
     </div>
+    <div class="settings-section">Calendar</div>
+    <div id="calAccountsList"></div>
+    <div class="settings-row">
+      <span>Connect a Google account's calendar<br><span class="field-hint" id="calConnectStatus"></span></span>
+      <button class="btn btn-sm btn-primary" id="calConnectBtn">+ Connect</button>
+    </div>
+    <div class="settings-row">
+      <span>Alarm before each event (minutes)</span>
+      <input type="number" class="num-input" id="calReminderInput" min="0" max="1440">
+    </div>
+    <div class="settings-row">
+      <span>Snooze length (minutes)</span>
+      <input type="number" class="num-input" id="calSnoozeInput" min="1" max="60">
+    </div>
+    <div class="settings-row native-only">
+      <span>Phone alarm permissions</span>
+      <button class="btn btn-sm btn-ghost" id="calPermBtn">Check</button>
+    </div>
+    <div class="settings-row native-only">
+      <span>Test alarm (rings in 10 seconds)</span>
+      <button class="btn btn-sm btn-ghost" id="calTestAlarmBtn">Test</button>
+    </div>
+    <div class="settings-row web-only">
+      <span class="field-hint" style="margin:0;">Alarms ring only in the Android app. All-day events ring at 9:00 AM that day.</span>
+    </div>
     <div class="settings-section">Finances</div>
     <div class="settings-row" style="border-top:none;">
       <span>Transaction categories</span>
@@ -1087,6 +1216,25 @@
 <script>
 (function(){
   "use strict";
+
+  // ---------- Android app bridge ----------
+  // In the Android app (a WebView around this page) Google's web sign-in is blocked,
+  // so sign-in, alarms and printing go through window.AndroidBridge instead.
+  var IS_NATIVE = false;
+  try{ IS_NATIVE = !!(window.AndroidBridge && window.AndroidBridge.isNative()); }catch(e){}
+  if(IS_NATIVE) document.body.classList.add("is-native");
+  var nativeCallbacks = {}, nativeSeq = 0;
+  window.__paNativeResolve = function(id, json){
+    var f = nativeCallbacks[id]; delete nativeCallbacks[id];
+    var r = null; try{ r = JSON.parse(json); }catch(e){}
+    if(f) f(r || { ok: false });
+  };
+  function nativeAuthorize(scope, hint, cb){
+    var id = "n" + (++nativeSeq);
+    nativeCallbacks[id] = cb;
+    try{ window.AndroidBridge.authorize(id, scope, hint || ""); }
+    catch(e){ delete nativeCallbacks[id]; cb({ ok: false, error: String(e) }); }
+  }
 
   var STORAGE_KEY = "personal_assistant_data_v1";
   var LEGACY_STORAGE_KEY = "trajectory_data_v1"; // pre-rename key, kept for one-time migration
@@ -1118,21 +1266,33 @@
         if(!parsed.finance.initialBalances) parsed.finance.initialBalances = [];
         if(!parsed.finance.transactions) parsed.finance.transactions = [];
         if(!Array.isArray(parsed.finance.categories)) parsed.finance.categories = DEFAULT_CATEGORIES.slice();
+        fillCalendarDefaults(parsed);
         return parsed;
       }
     }catch(e){ console.error("Could not load saved data", e); }
-    return {
+    return fillCalendarDefaults({
       goals: [],
       routines: [],
       finance: { initialBalances: [], transactions: [], categories: DEFAULT_CATEGORIES.slice() },
       settings: { soundEnabled: true, warnHours: 48, userName: "" }
-    };
+    });
+  }
+
+  // Calendar fields (added 2027-01). Used by loadState and pullFromDrive.
+  function fillCalendarDefaults(st){
+    if(!Array.isArray(st.settings.calendarAccounts)) st.settings.calendarAccounts = [];
+    if(typeof st.settings.reminderMinutes !== "number") st.settings.reminderMinutes = 15;
+    if(typeof st.settings.snoozeMinutes !== "number") st.settings.snoozeMinutes = 5;
+    if(!st.calendar) st.calendar = {};
+    if(!st.calendar.alarmOff || typeof st.calendar.alarmOff !== "object") st.calendar.alarmOff = {};
+    return st;
   }
 
   function saveState(){
     try{
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }catch(e){ console.error("Could not save data", e); }
+    pushNativeAlarmConfig();
     scheduleDrivePush();
   }
 
@@ -1248,7 +1408,7 @@
   }
 
   function initGoogleDrive(){
-    if(!window.google || !google.accounts || !google.accounts.oauth2){
+    if(!IS_NATIVE && (!window.google || !google.accounts || !google.accounts.oauth2)){
       // Google script hasn't loaded yet — retry shortly.
       initGoogleDrive.tries = (initGoogleDrive.tries || 0) + 1;
       if(initGoogleDrive.tries === 20) document.getElementById("signinGateStatus").textContent =
@@ -1256,7 +1416,7 @@
       setTimeout(initGoogleDrive, 400);
       return;
     }
-    driveTokenClient = google.accounts.oauth2.initTokenClient({
+    var tokenOptions = {
       client_id: DRIVE_CLIENT_ID,
       scope: DRIVE_SCOPE,
       callback: function(resp){
@@ -1285,7 +1445,20 @@
         if(wasSilent) handleSignInLost();
         else showGate(null, true, "");
       }
-    });
+    };
+    if(IS_NATIVE){
+      // Android app: the phone's own Google sign-in gives the token.
+      driveTokenClient = {
+        requestAccessToken: function(opts){
+          nativeAuthorize(DRIVE_SCOPE, (opts && opts.hint) || "", function(r){
+            if(r && r.ok) tokenOptions.callback({ access_token: r.access_token, expires_in: r.expires_in });
+            else tokenOptions.error_callback(r);
+          });
+        }
+      };
+    } else {
+      driveTokenClient = google.accounts.oauth2.initTokenClient(tokenOptions);
+    }
 
     // If we connected before, try to reconnect quietly (no popup) on load.
     // (Also checks the pre-rename flag so an already-connected user isn't asked to reconnect.)
@@ -1319,7 +1492,7 @@
   });
 
   document.getElementById("driveDisconnectBtn").addEventListener("click", function(){
-    if(driveAccessToken && window.google && google.accounts && google.accounts.oauth2){
+    if(!IS_NATIVE && driveAccessToken && window.google && google.accounts && google.accounts.oauth2){
       google.accounts.oauth2.revoke(driveAccessToken, function(){});
     }
     driveAccessToken = null;
@@ -1384,12 +1557,15 @@
             if(!remote.finance.initialBalances) remote.finance.initialBalances = [];
             if(!remote.finance.transactions) remote.finance.transactions = [];
             if(!Array.isArray(remote.finance.categories)) remote.finance.categories = DEFAULT_CATEGORIES.slice();
+            fillCalendarDefaults(remote);
             isApplyingRemoteState = true;
             state = remote;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             isApplyingRemoteState = false;
             openGoalId = null;
             render();
+            pushNativeAlarmConfig();
+            if(currentPageId === "page-calendar") renderCalendar();
           }
           if(done) done(true);
         })
@@ -1988,6 +2164,7 @@
     document.getElementById("userNameInput").value = state.settings.userName || "";
     updateSoundToggleUI();
     updateNotifPermUI();
+    renderCalSettings();
     settingsOverlay.classList.add("show");
   }
   document.getElementById("settingsBtn").onclick = openSettings;
@@ -2100,7 +2277,7 @@
   }
 
   // ---------- Page navigation ----------
-  var PAGE_IDS = ["page-home", "page-goals", "page-routines", "page-financials", "page-report"];
+  var PAGE_IDS = ["page-home", "page-goals", "page-routines", "page-financials", "page-calendar", "page-report"];
   var currentPageId = "page-home";
 
   function showPage(id){
@@ -2112,6 +2289,7 @@
     if(id === "page-home") renderHome();
     else if(id === "page-routines") renderRoutines();
     else if(id === "page-financials") renderFinancials();
+    else if(id === "page-calendar"){ renderCalendar(); refreshCalendar(); }
     else if(id === "page-report"){ reportMonthOffset = 0; renderReport(); }
   }
 
@@ -3003,7 +3181,7 @@
     if(txns.length === 0){ alert("No transactions match this choice."); return; }
     document.getElementById("printReport").innerHTML = buildExportReport(txns, label, cat === null);
     exportOverlay.classList.remove("show");
-    setTimeout(function(){ window.print(); }, 150);
+    setTimeout(function(){ if(IS_NATIVE) window.AndroidBridge.print(); else window.print(); }, 150);
   };
 
   function buildExportReport(txns, label, withCategorySummary){
@@ -3228,6 +3406,430 @@
       '</tbody></table>';
   }
 
+  // ---------- Calendar (Google Calendar, read only) ----------
+  // Events come straight from Google Calendar for every connected account; the app
+  // never writes to Google. Only per-event alarm switches are stored (state.calendar.alarmOff),
+  // so they sync through Drive like everything else.
+  var CAL_SCOPE = "https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/userinfo.email";
+  var CAL_CACHE_KEY = "personal_assistant_calendar_cache";
+  var CAL_COLORS = ["#2DD4BF", "#F2A94A", "#8B9CFF", "#F2555A", "#5FD068", "#E879F9", "#F5D547"];
+  var calTokens = {};        // email -> { token, exp }
+  var calEvents = {};        // email -> [event] for calRange
+  var calAccountError = {};  // email -> message when the last refresh failed
+  var calRange = null;       // { start: ms, end: ms }
+  var calUpdatedAt = 0;
+  var calMonthOffset = 0;
+  var calSelectedDay = null; // "YYYY-MM-DD"
+  var calLoading = false;
+  var calWebClient = null, calWebPending = null;
+
+  (function loadCalCache(){
+    try{
+      var c = JSON.parse(localStorage.getItem(CAL_CACHE_KEY) || "null");
+      if(c && c.range && c.byEmail){ calRange = c.range; calEvents = c.byEmail; calUpdatedAt = c.updatedAt || 0; }
+    }catch(e){}
+  })();
+  function saveCalCache(){
+    try{ localStorage.setItem(CAL_CACHE_KEY, JSON.stringify({ range: calRange, byEmail: calEvents, updatedAt: calUpdatedAt })); }catch(e){}
+  }
+
+  function calAccounts(){ return state.settings.calendarAccounts; }
+  function calColor(email){
+    var a = calAccounts().filter(function(x){ return x.email === email; })[0];
+    return a ? a.color : "#8A97A6";
+  }
+  function pad2(n){ return (n < 10 ? "0" : "") + n; }
+  function dayStr(d){ return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function parseDay(s){ var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+
+  // Ask Google for a calendar token. prompt "" = quiet (uses an earlier consent),
+  // "select_account consent" = let the user pick an account.
+  function requestCalToken(hint, prompt, cb){
+    if(IS_NATIVE){
+      nativeAuthorize(CAL_SCOPE, hint || "", function(r){ cb(r && r.ok ? { access_token: r.access_token, expires_in: r.expires_in } : null); });
+      return;
+    }
+    if(!window.google || !google.accounts || !google.accounts.oauth2){ cb(null); return; }
+    if(!calWebClient){
+      calWebClient = google.accounts.oauth2.initTokenClient({
+        client_id: DRIVE_CLIENT_ID,
+        scope: CAL_SCOPE,
+        callback: function(r){ var f = calWebPending; calWebPending = null; if(f) f(r && r.access_token ? r : null); },
+        error_callback: function(){ var f = calWebPending; calWebPending = null; if(f) f(null); }
+      });
+    }
+    calWebPending = cb;
+    var opts = { prompt: prompt };
+    if(hint) opts.hint = hint;
+    calWebClient.requestAccessToken(opts);
+  }
+
+  function getCalToken(email, cb){
+    var t = calTokens[email];
+    if(t && t.exp > Date.now() + 60000){ cb(t.token); return; }
+    requestCalToken(email, "", function(r){
+      if(!r){ cb(null); return; }
+      calTokens[email] = { token: r.access_token, exp: Date.now() + ((parseInt(r.expires_in, 10) || 3300) * 1000) };
+      cb(r.access_token);
+    });
+  }
+
+  function calFetch(email, url){
+    return fetch(url, { headers: { "Authorization": "Bearer " + calTokens[email].token } }).then(function(r){
+      if(r.status === 401){ delete calTokens[email]; throw new Error("Google sign-in expired"); }
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  // Only calendars the account owns (this leaves out Holidays, Birthdays and other
+  // subscribed calendars), and only normal events (leaves out birthdays, events Gmail
+  // adds, working location, out of office and focus time).
+  function loadAccountEvents(email, range){
+    var base = "https://www.googleapis.com/calendar/v3";
+    return calFetch(email, base + "/users/me/calendarList?minAccessRole=owner&fields=items(id,summary,primary)")
+      .then(function(list){
+        var cals = (list.items || []).filter(function(c){ return !/#(holiday|contacts|weeknum)@/.test(c.id); });
+        return Promise.all(cals.map(function(c){
+          var url = base + "/calendars/" + encodeURIComponent(c.id) + "/events?singleEvents=true&orderBy=startTime" +
+            "&eventTypes=default&maxResults=2500" +
+            "&timeMin=" + encodeURIComponent(new Date(range.start).toISOString()) +
+            "&timeMax=" + encodeURIComponent(new Date(range.end).toISOString()) +
+            "&fields=" + encodeURIComponent("items(id,recurringEventId,summary,location,description,start,end,status,eventType,attendees(self,responseStatus),htmlLink)");
+          return calFetch(email, url).then(function(res){
+            return (res.items || []).map(function(e){ return toCalEvent(email, c, e); }).filter(Boolean);
+          });
+        }));
+      })
+      .then(function(lists){
+        var all = [].concat.apply([], lists);
+        all.sort(function(a, b){ return a.start - b.start; });
+        return all;
+      });
+  }
+
+  function toCalEvent(email, cal, e){
+    if(e.status === "cancelled") return null;
+    if(e.eventType && e.eventType !== "default") return null;
+    var me = (e.attendees || []).filter(function(a){ return a.self; })[0];
+    if(me && me.responseStatus === "declined") return null;
+    if(!e.start) return null;
+    var allDay = !!e.start.date;
+    var start = allDay ? parseDay(e.start.date).getTime() : new Date(e.start.dateTime).getTime();
+    var end = e.end ? (allDay ? parseDay(e.end.date).getTime() : new Date(e.end.dateTime).getTime()) : start;
+    return {
+      key: email + "|" + e.id,
+      seriesKey: e.recurringEventId ? email + "|S|" + e.recurringEventId : null,
+      email: email,
+      calName: cal.primary ? "" : (cal.summary || ""),
+      title: e.summary || "(No title)",
+      allDay: allDay, start: start, end: end,
+      location: e.location || "", description: e.description || "", link: e.htmlLink || ""
+    };
+  }
+
+  function calMonthDate(){ var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + calMonthOffset); return d; }
+  function calGridStart(){ var m = calMonthDate(); return new Date(m.getFullYear(), m.getMonth(), 1 - m.getDay()); }
+
+  function refreshCalendar(force){
+    var accts = calAccounts();
+    var gs = calGridStart();
+    var range = { start: gs.getTime(), end: new Date(gs.getFullYear(), gs.getMonth(), gs.getDate() + 42).getTime() };
+    var sameRange = calRange && calRange.start === range.start && calRange.end === range.end;
+    if(!force && sameRange && Date.now() - calUpdatedAt < 120000) return;
+    if(calLoading) return;
+    if(!sameRange){ calEvents = {}; }
+    calRange = range;
+    if(accts.length === 0){ calEvents = {}; renderCalendar(); return; }
+    calLoading = true; renderCalendar();
+    var i = 0;
+    (function next(){
+      if(i >= accts.length){
+        calLoading = false; calUpdatedAt = Date.now(); saveCalCache(); renderCalendar();
+        if(IS_NATIVE){ try{ AndroidBridge.syncNow(); }catch(e){} }
+        return;
+      }
+      var email = accts[i++].email;
+      getCalToken(email, function(tok){
+        if(!tok){ calAccountError[email] = "Needs sign-in"; next(); return; }
+        loadAccountEvents(email, range).then(function(list){
+          calEvents[email] = list; delete calAccountError[email]; next();
+        }).catch(function(e){
+          console.error("Calendar load failed for " + email, e);
+          calAccountError[email] = /sign-in/.test(e.message) ? "Needs sign-in" : "Couldn't load";
+          next();
+        });
+      });
+    })();
+  }
+
+  function alarmIsOn(ev){
+    var off = state.calendar.alarmOff;
+    return !(off[ev.key] || (ev.seriesKey && off[ev.seriesKey]));
+  }
+
+  function allCalEvents(){
+    var out = [];
+    calAccounts().forEach(function(a){ (calEvents[a.email] || []).forEach(function(e){ out.push(e); }); });
+    out.sort(function(a, b){ return (a.allDay === b.allDay) ? a.start - b.start : (a.allDay ? -1 : 1); });
+    return out;
+  }
+  function eventsOnDay(list, ds){
+    var d0 = parseDay(ds).getTime(), d1 = d0 + 86400000;
+    return list.filter(function(e){
+      if(e.allDay) return e.start < d1 && e.end > d0;
+      return e.start < d1 && (e.end > d0 || e.start >= d0);
+    });
+  }
+  function fmtTime(ms){ return new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+
+  function renderCalendar(){
+    var m = calMonthDate();
+    document.getElementById("calMonthLabel").textContent = m.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    var today = dayStr(new Date());
+    if(!calSelectedDay) calSelectedDay = today;
+    var list = allCalEvents();
+    var gs = calGridStart();
+    var html = ["S","M","T","W","T","F","S"].map(function(d){ return '<div class="cal-dow">'+d+'</div>'; }).join("");
+    for(var i = 0; i < 42; i++){
+      var d = new Date(gs.getFullYear(), gs.getMonth(), gs.getDate() + i);
+      var ds = dayStr(d);
+      var evs = eventsOnDay(list, ds);
+      var dots = evs.slice(0, 4).map(function(e){ return '<span class="cal-dot" style="background:'+calColor(e.email)+'"></span>'; }).join("");
+      if(evs.length > 4) dots += '<span class="cal-more">+' + (evs.length - 4) + '</span>';
+      html += '<button class="cal-cell' + (d.getMonth() !== m.getMonth() ? ' other' : '') + (ds === today ? ' today' : '') +
+        (ds === calSelectedDay ? ' sel' : '') + '" data-day="'+ds+'"><span class="cal-num">'+d.getDate()+'</span><span class="cal-dots">'+dots+'</span></button>';
+    }
+    document.getElementById("calGrid").innerHTML = html;
+
+    var accts = calAccounts();
+    var status;
+    if(accts.length === 0) status = 'No calendars connected yet. <a href="#" id="calOpenSettings">Connect a Google account in Settings</a>.';
+    else if(calLoading) status = "Loading events…";
+    else {
+      status = accts.map(function(a){
+        return '<span class="cal-acct"><span class="cal-dot" style="background:'+a.color+'"></span>' + escapeHtml(a.email) +
+          (calAccountError[a.email] ? ' <button class="btn btn-sm btn-ghost" data-cal-signin="'+escapeHtml(a.email)+'">' + escapeHtml(calAccountError[a.email]) + ' · Sign in</button>' : '') + '</span>';
+      }).join("") + (calUpdatedAt ? '<span class="cal-updated">Updated ' + fmtTime(calUpdatedAt) + '</span>' : '');
+    }
+    document.getElementById("calStatus").innerHTML = status;
+
+    var sel = parseDay(calSelectedDay);
+    document.getElementById("calDayLabel").textContent = sel.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    var dayEvs = eventsOnDay(list, calSelectedDay);
+    var now = Date.now();
+    document.getElementById("calDayList").innerHTML = dayEvs.length === 0
+      ? '<div class="upcoming-empty">No events.</div>'
+      : dayEvs.map(function(e){
+          var on = alarmIsOn(e);
+          var past = (e.allDay ? e.start + 9 * 3600000 : e.start) < now; // all-day alarms ring at 9:00
+          var when = e.allDay ? "All day" : fmtTime(e.start) + " – " + fmtTime(e.end);
+          return '<div class="cal-ev" data-ev="'+escapeHtml(e.key)+'">' +
+            '<span class="cal-bar" style="background:'+calColor(e.email)+'"></span>' +
+            '<div class="cal-ev-main"><div class="cal-ev-title">'+escapeHtml(e.title)+'</div>' +
+            '<div class="cal-ev-sub">'+when + (e.location ? ' · ' + escapeHtml(e.location) : '') + (e.calName ? ' · ' + escapeHtml(e.calName) : '') + '</div></div>' +
+            (past ? '' : '<button class="btn-icon cal-bell' + (on ? '' : ' off') + '" data-bell="'+escapeHtml(e.key)+'" title="' + (on ? 'Alarm on' : 'Alarm off') + '">' + (on ? '🔔' : '🔕') + '</button>') +
+          '</div>';
+        }).join("");
+  }
+
+  function findCalEvent(key){ return allCalEvents().filter(function(e){ return e.key === key; })[0]; }
+
+  document.getElementById("calPrev").onclick = function(){ calMonthOffset--; renderCalendar(); refreshCalendar(); };
+  document.getElementById("calNext").onclick = function(){ calMonthOffset++; renderCalendar(); refreshCalendar(); };
+  document.getElementById("calTodayBtn").onclick = function(){ calMonthOffset = 0; calSelectedDay = dayStr(new Date()); renderCalendar(); refreshCalendar(); };
+  document.getElementById("calRefreshBtn").onclick = function(){ refreshCalendar(true); };
+  document.getElementById("calGrid").onclick = function(e){
+    var c = e.target.closest("[data-day]"); if(!c) return;
+    calSelectedDay = c.getAttribute("data-day"); renderCalendar();
+  };
+  document.getElementById("calStatus").onclick = function(e){
+    if(e.target.id === "calOpenSettings"){ e.preventDefault(); openSettings(); return; }
+    var b = e.target.closest("[data-cal-signin]"); if(!b) return;
+    var email = b.getAttribute("data-cal-signin");
+    requestCalToken(email, "select_account", function(r){
+      if(!r) return;
+      calTokens[email] = { token: r.access_token, exp: Date.now() + ((parseInt(r.expires_in, 10) || 3300) * 1000) };
+      refreshCalendar(true);
+    });
+  };
+  document.getElementById("calDayList").onclick = function(e){
+    var bell = e.target.closest("[data-bell]");
+    if(bell){
+      var ev = findCalEvent(bell.getAttribute("data-bell")); if(!ev) return;
+      var off = state.calendar.alarmOff;
+      if(ev.seriesKey && off[ev.seriesKey] && !off[ev.key]){ openCalEvent(ev); return; } // off for whole series: decide in the popup
+      if(off[ev.key]) delete off[ev.key]; else off[ev.key] = true;
+      saveState(); renderCalendar();
+      return;
+    }
+    var row = e.target.closest("[data-ev]");
+    if(row){ var ev2 = findCalEvent(row.getAttribute("data-ev")); if(ev2) openCalEvent(ev2); }
+  };
+
+  var calEventOverlay = document.getElementById("calEventOverlay");
+  var openCalKey = null;
+  function openCalEvent(ev){
+    openCalKey = ev.key;
+    document.getElementById("calEvTitle").textContent = ev.title;
+    var when = ev.allDay
+      ? new Date(ev.start).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + " · All day"
+      : new Date(ev.start).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + " · " + fmtTime(ev.start) + " – " + fmtTime(ev.end);
+    document.getElementById("calEvBody").innerHTML =
+      '<div class="cal-ev-detail">' + escapeHtml(when) + '</div>' +
+      '<div class="cal-ev-detail"><span class="cal-dot" style="background:'+calColor(ev.email)+'"></span> ' + escapeHtml(ev.email) + (ev.calName ? ' · ' + escapeHtml(ev.calName) : '') + '</div>' +
+      (ev.location ? '<div class="cal-ev-detail">📍 ' + escapeHtml(ev.location) + '</div>' : '') +
+      (ev.description ? '<div class="cal-ev-desc">' + escapeHtml(ev.description.replace(/<[^>]+>/g, " ")) + '</div>' : '');
+    var link = document.getElementById("calEvOpenLink");
+    link.style.display = ev.link ? "" : "none";
+    link.href = ev.link || "#";
+    updateCalEventToggles();
+    calEventOverlay.classList.add("show");
+  }
+  function updateCalEventToggles(){
+    var ev = findCalEvent(openCalKey); if(!ev) return;
+    var off = state.calendar.alarmOff;
+    var seriesOff = !!(ev.seriesKey && off[ev.seriesKey]);
+    document.getElementById("calEvSeriesRow").style.display = ev.seriesKey ? "" : "none";
+    document.getElementById("calEvSeriesToggle").classList.toggle("on", !seriesOff);
+    document.getElementById("calEvAlarmToggle").classList.toggle("on", !off[ev.key] && !seriesOff);
+    document.getElementById("calEvAlarmRow").style.opacity = seriesOff ? ".45" : "";
+    document.getElementById("calEvPastNote").style.display = (ev.allDay ? ev.start + 9 * 3600000 : ev.start) < Date.now() ? "" : "none";
+  }
+  document.getElementById("calEvAlarmToggle").onclick = function(){
+    var ev = findCalEvent(openCalKey); if(!ev) return;
+    var off = state.calendar.alarmOff;
+    if(ev.seriesKey && off[ev.seriesKey]) return; // series switch decides
+    if(off[ev.key]) delete off[ev.key]; else off[ev.key] = true;
+    saveState(); updateCalEventToggles(); renderCalendar();
+  };
+  document.getElementById("calEvSeriesToggle").onclick = function(){
+    var ev = findCalEvent(openCalKey); if(!ev || !ev.seriesKey) return;
+    var off = state.calendar.alarmOff;
+    if(off[ev.seriesKey]) delete off[ev.seriesKey]; else off[ev.seriesKey] = true;
+    saveState(); updateCalEventToggles(); renderCalendar();
+  };
+  document.getElementById("calEvCloseBtn").onclick = function(){ calEventOverlay.classList.remove("show"); };
+  calEventOverlay.onclick = function(e){ if(e.target === calEventOverlay) calEventOverlay.classList.remove("show"); };
+  if(IS_NATIVE){
+    // Links to Google Calendar open in the phone's browser / Calendar app.
+    document.getElementById("calEvOpenLink").onclick = function(e){
+      e.preventDefault();
+      try{ AndroidBridge.openExternal(this.href); }catch(err){}
+    };
+  }
+
+  // ----- Calendar settings -----
+  function renderCalSettings(){
+    var accts = calAccounts();
+    document.getElementById("calAccountsList").innerHTML = accts.length === 0
+      ? '<div class="settings-row" style="border-top:none;"><span class="field-hint" style="margin:0;">No calendars connected.</span></div>'
+      : accts.map(function(a){
+          return '<div class="settings-row" style="border-top:none;"><span><span class="cal-dot" style="background:'+a.color+'"></span> ' + escapeHtml(a.email) + '</span>' +
+            '<button class="btn btn-sm btn-ghost" data-cal-remove="'+escapeHtml(a.email)+'">Disconnect</button></div>';
+        }).join("");
+    document.getElementById("calReminderInput").value = state.settings.reminderMinutes;
+    document.getElementById("calSnoozeInput").value = state.settings.snoozeMinutes;
+  }
+  document.getElementById("calAccountsList").onclick = function(e){
+    var b = e.target.closest("[data-cal-remove]"); if(!b) return;
+    var email = b.getAttribute("data-cal-remove");
+    if(!confirm("Disconnect " + email + "? Its events and alarms will be removed from this app. Google Calendar itself isn't changed.")) return;
+    state.settings.calendarAccounts = calAccounts().filter(function(a){ return a.email !== email; });
+    delete calTokens[email]; delete calEvents[email]; delete calAccountError[email];
+    saveCalCache(); saveState(); renderCalSettings();
+    if(currentPageId === "page-calendar") renderCalendar();
+  };
+  document.getElementById("calConnectBtn").onclick = function(){
+    var status = document.getElementById("calConnectStatus");
+    status.textContent = "Opening Google sign-in…";
+    requestCalToken("", "select_account consent", function(r){
+      if(!r){ status.textContent = "Sign-in didn't finish."; return; }
+      fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { "Authorization": "Bearer " + r.access_token } })
+        .then(function(x){ return x.json(); })
+        .then(function(info){
+          var email = info && info.email;
+          if(!email){ status.textContent = "Couldn't read the account's email."; return; }
+          calTokens[email] = { token: r.access_token, exp: Date.now() + ((parseInt(r.expires_in, 10) || 3300) * 1000) };
+          var accts = calAccounts();
+          if(!accts.some(function(a){ return a.email === email; })){
+            var used = accts.map(function(a){ return a.color; });
+            var color = CAL_COLORS.filter(function(c){ return used.indexOf(c) < 0; })[0] || CAL_COLORS[accts.length % CAL_COLORS.length];
+            accts.push({ email: email, color: color });
+            saveState();
+          }
+          status.textContent = "Connected " + email + ".";
+          renderCalSettings();
+          refreshCalendar(true);
+        })
+        .catch(function(){ status.textContent = "Couldn't read the account's email."; });
+    });
+  };
+  document.getElementById("calReminderInput").onchange = function(e){
+    var v = parseInt(e.target.value, 10);
+    if(isNaN(v) || v < 0) v = 15;
+    state.settings.reminderMinutes = Math.min(v, 1440); e.target.value = state.settings.reminderMinutes; saveState();
+  };
+  document.getElementById("calSnoozeInput").onchange = function(e){
+    var v = parseInt(e.target.value, 10);
+    if(isNaN(v) || v < 1) v = 5;
+    state.settings.snoozeMinutes = Math.min(v, 60); e.target.value = state.settings.snoozeMinutes; saveState();
+  };
+
+  // ----- Phone alarms (Android app only) -----
+  // The native side keeps its own copy of the accounts and switches, fetches events in
+  // the background and schedules the alarms, so they ring with the app closed.
+  var lastNativeConfig = "";
+  function pushNativeAlarmConfig(){
+    if(!IS_NATIVE) return;
+    var cfg = JSON.stringify({
+      accounts: calAccounts().map(function(a){ return a.email; }),
+      reminderMinutes: state.settings.reminderMinutes,
+      snoozeMinutes: state.settings.snoozeMinutes,
+      alarmOff: state.calendar.alarmOff
+    });
+    if(cfg === lastNativeConfig) return;
+    lastNativeConfig = cfg;
+    try{ AndroidBridge.setAlarmConfig(cfg); }catch(e){ console.error("Alarm config failed", e); }
+  }
+
+  var permOverlay = document.getElementById("permOverlay");
+  var permTimer = null;
+  function renderPermissions(){
+    var s;
+    try{ s = JSON.parse(AndroidBridge.permissionStatus()); }catch(e){ return; }
+    document.getElementById("permList").innerHTML = s.items.map(function(it){
+      return '<div class="perm-row"><span class="perm-mark ' + (it.ok ? 'ok' : 'bad') + '">' + (it.ok ? '✓' : '✗') + '</span>' +
+        '<div class="perm-text"><div>' + escapeHtml(it.label) + '</div>' + (it.detail ? '<div class="field-hint">' + escapeHtml(it.detail) + '</div>' : '') + '</div>' +
+        (it.ok && !it.always ? '' : '<button class="btn btn-sm ' + (it.ok ? 'btn-ghost' : 'btn-primary') + '" data-perm="' + escapeHtml(it.key) + '">' + (it.ok ? 'Open' : 'Fix') + '</button>') +
+      '</div>';
+    }).join("");
+    document.getElementById("permNextAlarms").innerHTML = (s.nextAlarms && s.nextAlarms.length)
+      ? '<div class="settings-section" style="padding-top:12px;">Next alarms</div>' + s.nextAlarms.map(function(a){
+          return '<div class="perm-next">' + escapeHtml(new Date(a.at).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })) + ' · ' + escapeHtml(a.title) + '</div>';
+        }).join("")
+      : '<div class="field-hint" style="margin-top:12px;">No alarms scheduled yet.</div>';
+  }
+  function openPermissions(){
+    renderPermissions();
+    permOverlay.classList.add("show");
+    if(permTimer) clearInterval(permTimer);
+    permTimer = setInterval(function(){ if(permOverlay.classList.contains("show")) renderPermissions(); else { clearInterval(permTimer); permTimer = null; } }, 1500);
+  }
+  document.getElementById("permList").onclick = function(e){
+    var b = e.target.closest("[data-perm]"); if(!b) return;
+    try{ AndroidBridge.openPermission(b.getAttribute("data-perm")); }catch(err){}
+  };
+  function testAlarm(){
+    try{ AndroidBridge.testAlarm(10); alert("A test alarm will ring in 10 seconds. Lock the phone now to check the full-screen alarm."); }catch(e){}
+  }
+  document.getElementById("calPermBtn").onclick = openPermissions;
+  document.getElementById("calTestAlarmBtn").onclick = testAlarm;
+  document.getElementById("permTestBtn").onclick = testAlarm;
+  document.getElementById("permCloseBtn").onclick = function(){ permOverlay.classList.remove("show"); };
+  permOverlay.onclick = function(e){ if(e.target === permOverlay) permOverlay.classList.remove("show"); };
+
+
   // ---------- Periodic re-check for deadline alerts ----------
   setInterval(function(){
     renderDashboard();
@@ -3245,6 +3847,7 @@
   initSubtaskDrag();
   history.replaceState({ page: "page-home" }, "");
   showPage("page-home");
+  pushNativeAlarmConfig();
 
   if("serviceWorker" in navigator){
     navigator.serviceWorker.register("sw.js").catch(function(e){
