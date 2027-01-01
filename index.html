@@ -3784,6 +3784,7 @@
     if(!IS_NATIVE) return;
     var cfg = JSON.stringify({
       accounts: calAccounts().map(function(a){ return a.email; }),
+      colors: calAccounts().reduce(function(m, a){ m[a.email] = a.color; return m; }, {}),
       reminderMinutes: state.settings.reminderMinutes,
       snoozeMinutes: state.settings.snoozeMinutes,
       alarmOff: state.calendar.alarmOff

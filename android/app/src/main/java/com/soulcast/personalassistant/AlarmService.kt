@@ -73,7 +73,10 @@ class AlarmService : Service() {
                     AlarmScheduler.addOneOff(this, if (key.startsWith("snooze|")) key else "snooze|$key",
                         b.getString(AlarmScheduler.EXTRA_TITLE) ?: "Event",
                         b.getLong(AlarmScheduler.EXTRA_START), b.getBoolean(AlarmScheduler.EXTRA_ALL_DAY),
-                        System.currentTimeMillis() + mins * 60_000L)
+                        System.currentTimeMillis() + mins * 60_000L,
+                        b.getLong(AlarmScheduler.EXTRA_END, b.getLong(AlarmScheduler.EXTRA_START)),
+                        b.getString(AlarmScheduler.EXTRA_EMAIL) ?: "", b.getString(AlarmScheduler.EXTRA_CALENDAR) ?: "",
+                        b.getString(AlarmScheduler.EXTRA_LOCATION) ?: "")
                 }
                 stopAlarm()
             }
@@ -124,6 +127,7 @@ class AlarmService : Service() {
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle(title)
             .setContentText(whenText(this, b))
+            .setSubText(b.getString(AlarmScheduler.EXTRA_EMAIL)?.takeIf { it.isNotBlank() })
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

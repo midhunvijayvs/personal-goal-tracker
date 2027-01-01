@@ -67,25 +67,27 @@ object CalendarSync {
 
     private fun fetchWithToken(token: String, email: String, timeMin: Long, timeMax: Long): JSONArray {
         val out = JSONArray()
-        val list = getJson("$BASE/users/me/calendarList?minAccessRole=owner&fields=items(id,primary)", token)
+        val list = getJson("$BASE/users/me/calendarList?minAccessRole=owner&fields=items(id,primary,summary)", token)
         val cals = list.optJSONArray("items") ?: JSONArray()
         for (i in 0 until cals.length()) {
-            val calId = cals.getJSONObject(i).optString("id")
+            val cal = cals.getJSONObject(i)
+            val calId = cal.optString("id")
+            val calName = if (cal.optBoolean("primary")) "" else cal.optString("summary")
             if (calId.isBlank() || SKIP_CALENDAR.containsMatchIn(calId)) continue
             val url = "$BASE/calendars/${enc(calId)}/events?singleEvents=true&orderBy=startTime" +
                 "&eventTypes=default&maxResults=2500" +
                 "&timeMin=${enc(Instant.ofEpochMilli(timeMin).toString())}" +
                 "&timeMax=${enc(Instant.ofEpochMilli(timeMax).toString())}" +
-                "&fields=${enc("items(id,recurringEventId,summary,start,end,status,eventType,attendees(self,responseStatus))")}"
+                "&fields=${enc("items(id,recurringEventId,summary,location,start,end,status,eventType,attendees(self,responseStatus))")}"
             val items = getJson(url, token).optJSONArray("items") ?: continue
             for (j in 0 until items.length()) {
-                toEvent(email, items.getJSONObject(j))?.let { out.put(it) }
+                toEvent(email, calName, items.getJSONObject(j))?.let { out.put(it) }
             }
         }
         return out
     }
 
-    private fun toEvent(email: String, e: JSONObject): JSONObject? {
+    private fun toEvent(email: String, calName: String, e: JSONObject): JSONObject? {
         if (e.optString("status") == "cancelled") return null
         val type = e.optString("eventType", "default")
         if (type.isNotEmpty() && type != "default") return null
@@ -103,7 +105,18 @@ object CalendarSync {
         } else {
             OffsetDateTime.parse(start.getString("dateTime")).toInstant().toEpochMilli()
         }
+        val end = e.optJSONObject("end")
+        val endMs = when {
+            end == null -> startMs
+            end.has("date") -> LocalDate.parse(end.getString("date")).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            end.has("dateTime") -> OffsetDateTime.parse(end.getString("dateTime")).toInstant().toEpochMilli()
+            else -> startMs
+        }
         val ev = JSONObject()
+        ev.put("end", endMs)
+        ev.put("email", email)
+        ev.put("calendar", calName)
+        ev.put("location", e.optString("location"))
         ev.put("key", email + "|" + e.optString("id"))
         if (e.has("recurringEventId")) ev.put("seriesKey", email + "|S|" + e.optString("recurringEventId"))
         ev.put("title", e.optString("summary").ifBlank { "(No title)" })
