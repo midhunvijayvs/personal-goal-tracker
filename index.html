@@ -560,6 +560,34 @@
   body.is-native .native-only{display:flex !important;}
   body.is-native .web-only{display:none !important;}
 
+  .cal-refresh-note{font-size:12px;color:var(--text-faint);line-height:1.5;margin:-6px 0 12px;text-align:right;}
+  .cal-refresh-note b{color:var(--text-dim);font-weight:600;}
+  body.is-native .cal-refresh-note .native-only{display:inline !important;}
+  @media (max-width:600px){ .cal-refresh-note{text-align:left;} }
+  /* User guide */
+  .guide-modal{max-width:760px;height:calc(100vh - 40px);display:flex;flex-direction:column;padding:18px 18px 0;overflow:hidden;}
+  .guide-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .guide-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;border-bottom:1px solid var(--border);flex:none;scrollbar-width:thin;}
+  .guide-tabs button{flex:none;background:var(--panel-light);color:var(--text-dim);border:1px solid var(--border);border-radius:999px;
+    padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;}
+  .guide-tabs button.on{background:var(--teal-dim);color:var(--teal);border-color:var(--teal);}
+  .guide-body{overflow-y:auto;flex:1;padding:6px 2px 24px;font-size:13.5px;line-height:1.65;color:var(--text-dim);}
+  .guide-body section{display:none;}
+  .guide-body section.on{display:block;}
+  .guide-body h3{font-family:'Fraunces',serif;font-size:20px;color:var(--text);margin:10px 0 8px;}
+  .guide-body h4{color:var(--text);font-size:14.5px;margin:18px 0 6px;scroll-margin-top:8px;}
+  .guide-body b{color:var(--text);font-weight:600;}
+  .guide-body ul,.guide-body ol{padding-left:20px;margin:6px 0;}
+  .guide-body li{margin:3px 0;}
+  .guide-body a{color:var(--teal);cursor:pointer;}
+  .guide-body .btn{margin:2px 0 6px;}
+  .guide-toc{font-size:12.5px;background:var(--panel-light);border-radius:8px;padding:8px 10px;margin:6px 0 10px;}
+  .guide-table{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px;}
+  .guide-table th,.guide-table td{border:1px solid var(--border);padding:7px 9px;text-align:left;vertical-align:top;}
+  .guide-table th{color:var(--text);background:var(--panel-light);font-weight:600;}
+  .guide-note{font-size:12.5px;color:var(--text-faint);}
+  .help-btn{font-weight:700;min-width:32px;}
+
   /* Settings */
   .settings-row{
     display:flex;
@@ -678,6 +706,7 @@
       <div class="tagline">Your goals, routines, finances and calendar, all in one place.</div>
     </div>
     <div class="top-actions">
+      <button class="btn btn-ghost btn-sm" data-guide="start" title="User guide">📖 Guide</button>
       <span id="syncStatus" class="pill ok" style="cursor:pointer;" title="Click to open sync settings">Not connected</span>
     </div>
   </header>
@@ -712,6 +741,7 @@
     </div>
     <div class="top-actions">
       <button class="btn btn-ghost btn-sm" data-nav="page-home">← Home</button>
+      <button class="btn btn-ghost btn-sm help-btn" data-guide="goals" title="Help">?</button>
       <button class="btn btn-primary" id="newGoalBtn">+ New goal</button>
     </div>
   </header>
@@ -748,6 +778,7 @@
     </div>
     <div class="top-actions">
       <button class="btn btn-ghost btn-sm" data-nav="page-home">← Home</button>
+      <button class="btn btn-ghost btn-sm help-btn" data-guide="routines" title="Help">?</button>
       <button class="btn btn-primary" id="newRoutineBtn">+ New routine</button>
     </div>
   </header>
@@ -771,9 +802,11 @@
     </div>
     <div class="top-actions">
       <button class="btn btn-ghost btn-sm" data-nav="page-home">← Home</button>
+      <button class="btn btn-ghost btn-sm help-btn" data-guide="calendar" title="Help">?</button>
       <button class="btn btn-ghost btn-sm" id="calRefreshBtn" title="Reload events">⟳ Refresh</button>
     </div>
   </header>
+  <div class="cal-refresh-note">ⓘ Events update by themselves when you open the app, every 5 minutes, and when you come back to it. You don't need to tap <b>⟳ Refresh</b>; use it only to see a change you just made right away.<span class="native-only"> Phone alarms follow changes within 15 minutes, or at once when you open the app.</span></div>
 
   <div class="cal-head">
     <div class="cal-month" id="calMonthLabel"></div>
@@ -801,6 +834,7 @@
     </div>
     <div class="top-actions">
       <button class="btn btn-ghost btn-sm" data-nav="page-home">← Home</button>
+      <button class="btn btn-ghost btn-sm help-btn" data-guide="finance" title="Help">?</button>
       <button class="btn btn-primary" id="addTxnBtn">+ Add transaction</button>
     </div>
   </header>
@@ -1093,7 +1127,245 @@
       Soulcast AI and Robotics pvt. ltd
     </p>
     <div class="modal-actions">
+      <button class="btn btn-ghost" data-guide="start">📖 User guide</button>
       <button class="btn btn-primary" id="aboutCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- User guide: one tab per part of the app; opened from Settings, About, Home and the ? on each page -->
+<div class="overlay" id="guideOverlay" style="z-index:70;">
+  <div class="modal guide-modal">
+    <div class="guide-head">
+      <h2 style="margin:0;">User guide</h2>
+      <button class="btn btn-ghost btn-sm" id="guideCloseBtn">Close</button>
+    </div>
+    <div class="guide-tabs" id="guideTabs">
+      <button data-gtab="start">Getting started</button>
+      <button data-gtab="calendar">Calendar</button>
+      <button data-gtab="alarms">Alarms</button>
+      <button data-gtab="goals">Goals</button>
+      <button data-gtab="routines">Routines</button>
+      <button data-gtab="finance">Financials</button>
+      <button data-gtab="report">Monthly report</button>
+      <button data-gtab="settings">Settings &amp; sync</button>
+      <button data-gtab="help">Problems?</button>
+    </div>
+    <div class="guide-body" id="guideBody">
+
+      <section data-gsec="start">
+        <h3>Getting started</h3>
+        <p>Personal Assistant keeps your <b>goals</b>, <b>routines</b>, <b>money</b> and <b>calendar</b> in one place. It works on the website and in the Android app, with the same data on both.</p>
+        <h4>Signing in</h4>
+        <ul>
+          <li>The app opens only after you sign in with Google. Your data is saved in your own Google Drive (a hidden app folder), not on any server.</li>
+          <li>Every change is saved to Drive within a couple of seconds. Open the app on another device and you'll see the same data.</li>
+          <li>If Google sign-in expires, the sign-in screen comes back. Anything you saved is kept and sent to Drive after you sign in again.</li>
+          <li>You need internet to open the app.</li>
+        </ul>
+        <h4>Moving around</h4>
+        <ul>
+          <li><b>Home</b> shows a summary and cards for each page: Goals, Routines, Financials, Calendar and Monthly report.</li>
+          <li><b>← Home</b> or the phone's back button takes you back to Home.</li>
+          <li><b>⚙</b> (top right) opens Settings.</li>
+          <li><b>?</b> on any page opens this guide at that page's help.</li>
+        </ul>
+        <h4>Website or Android app?</h4>
+        <ul>
+          <li><b>Website:</b> everything except phone alarms.</li>
+          <li><b>Android app:</b> everything, plus full-screen alarms for calendar events. Get it from <a href="https://github.com/midhunvijayvs/personal-goal-tracker/releases/latest/download/PersonalAssistant.apk" target="_blank" rel="noopener">the latest release</a>. A new version installs over the old one and keeps your data.</li>
+        </ul>
+      </section>
+
+      <section data-gsec="calendar">
+        <h3>Calendar</h3>
+        <div class="guide-toc">Jump to: <a data-gjump="cal-connect">Connect accounts</a> · <a data-gjump="cal-what">What's shown</a> · <a data-gjump="cal-colours">Colours</a> · <a data-gjump="cal-refresh">Refreshing</a> · <a data-gjump="cal-add">Adding events</a></div>
+        <p>The Calendar page shows events from all your connected Google accounts together. <b>Google Calendar is the source:</b> the app only reads it and never changes it.</p>
+        <button class="btn btn-sm btn-ghost" data-guide-nav="page-calendar">Open the Calendar page →</button>
+
+        <h4 id="cal-connect">Connecting accounts</h4>
+        <ol>
+          <li>Open <b>⚙ Settings → Calendar → + Connect</b>.</li>
+          <li>Pick the Google account and allow "See your calendars".</li>
+          <li>Repeat for each account: personal Gmail, work (Fyntric Tech), Soulcast and so on.</li>
+        </ol>
+        <ul>
+          <li><b>On the phone</b>, every account must also be added under <b>Android Settings → Accounts</b>, or the app can't read its calendar.</li>
+          <li>The account list is saved with your data, so it's the same on the website and the phone.</li>
+          <li><b>Disconnect</b> (in Settings) removes that account's events and alarms from the app. Google Calendar isn't changed.</li>
+        </ul>
+
+        <h4 id="cal-what">What's shown</h4>
+        <ul>
+          <li>Only calendars you own, so subscribed calendars like Holidays don't appear.</li>
+          <li>Only events added by you or sent to you. <b>Left out:</b> public holidays, birthdays, events Gmail adds (flights, bookings), working location, out of office, focus time, and invitations you declined.</li>
+          <li>Tap a date to list its events below the month. Each event shows its time, location, and the <b>account email</b> it belongs to.</li>
+          <li>Tap an event for details, a link to open it in Google Calendar, when its alarms will ring, and its alarm switches.</li>
+        </ul>
+
+        <h4 id="cal-colours">Colours</h4>
+        <ul>
+          <li>Each event shows in its <b>Google Calendar colour</b>. An event without its own colour uses its calendar's colour, exactly as in Google Calendar.</li>
+          <li>To set one: open the event in Google Calendar → the colour circle → pick from 11 colours (Tomato, Flamingo, Tangerine, Banana, Sage, Basil, Peacock, Blueberry, Lavender, Grape, Graphite).</li>
+          <li>Tip: use a fixed colour for priority, e.g. <span style="color:#D50000;">■ Tomato</span> for high, <span style="color:#F6BF26;">■ Banana</span> for medium, <span style="color:#33B679;">■ Sage</span> for low.</li>
+        </ul>
+
+        <h4 id="cal-refresh">Refreshing</h4>
+        <ul>
+          <li>You don't need the Refresh button. The page reloads when you open it, every 5 minutes while it's open, and whenever you come back to the app.</li>
+          <li>Use <b>⟳ Refresh</b> only when you've just added an event and want to see it right away.</li>
+          <li>If an account shows <b>"Needs sign-in · Sign in"</b>, tap it and sign in again. <b>"Couldn't load"</b> usually means no internet, or Google blocked the account (e.g. a suspended Workspace account).</li>
+        </ul>
+
+        <h4 id="cal-add">Adding and changing events</h4>
+        <p>Add, move or delete events in the <b>Google Calendar</b> app or website. The change shows here automatically, and the phone's alarms follow it (see <a data-gtab-link="alarms">Alarms</a>).</p>
+      </section>
+
+      <section data-gsec="alarms">
+        <h3>Alarms (Android app)</h3>
+        <div class="guide-toc">Jump to: <a data-gjump="al-when">When alarms ring</a> · <a data-gjump="al-set">Setting reminders</a> · <a data-gjump="al-off">Turning off</a> · <a data-gjump="al-ring">The alarm screen</a> · <a data-gjump="al-sync">Staying up to date</a> · <a data-gjump="al-check">Checklist</a></div>
+        <p>In the Android app, every calendar event rings like the Clock app: <b>full screen over the lock screen</b>, with a loud looping alarm and vibration, until you press Snooze or Dismiss. The website doesn't ring.</p>
+
+        <h4 id="al-when">When does an event ring?</h4>
+        <table class="guide-table">
+          <tr><th>The event in Google Calendar…</th><th>Rings</th></tr>
+          <tr><td>has its own notifications (e.g. "2 days before" and "30 minutes before")</td><td><b>At each of them</b></td></tr>
+          <tr><td>has no notifications of its own</td><td>At the default from Settings (<b id="guideDefaultMins">15</b> minutes before)</td></tr>
+          <tr><td>is all-day with no notifications of its own</td><td>At <b>9:00 AM</b> that day</td></tr>
+        </table>
+        <p class="guide-note">"Own notifications" means ones you set on that event. If an event just uses its calendar's default notifications, the app uses the Settings default instead. Email and pop-up notifications both count.</p>
+
+        <h4 id="al-set">Setting a reminder, e.g. 2 days before</h4>
+        <ol>
+          <li>Open the event in Google Calendar (phone or web) and tap <b>Edit</b>.</li>
+          <li>Under notifications, tap <b>Add notification → Custom</b> and choose e.g. 2 days. Add more if you like.</li>
+          <li>Save. Within 15 minutes (or straight away if you open this app) the phone schedules an alarm for each notification.</li>
+          <li>To check: tap the event on the Calendar page. It shows e.g. "⏰ Alarm 2 days before, 30 min before (from Google Calendar)".</li>
+        </ol>
+        <p>To change the default for events without notifications: <b>⚙ Settings → Calendar → Alarm before each event (minutes)</b>.</p>
+
+        <h4 id="al-off">Turning an alarm off</h4>
+        <ul>
+          <li>Every event has an alarm by default.</li>
+          <li>Tap the <b>🔔</b> next to an event to switch it to <b>🔕</b> (off). Tap again to turn it back on.</li>
+          <li>For a repeating event, tap the event and use <b>"Alarms for every event in this series"</b> to silence all of them at once.</li>
+          <li>Switches are saved with your data, so you can set them from the website too.</li>
+        </ul>
+
+        <h4 id="al-ring">The alarm screen</h4>
+        <ul>
+          <li>Shows the event title, a countdown, the date and time, the account, the calendar and the location.</li>
+          <li><b>Snooze</b> rings again after the snooze length (Settings, default 5 minutes). <b>Dismiss</b> stops it.</li>
+          <li>The back button doesn't stop the alarm. The buttons are also in the notification.</li>
+          <li>If nobody answers for 10 minutes it stops by itself and leaves a "Missed alarm" notification.</li>
+          <li>It rings at your phone's <b>alarm volume</b>.</li>
+        </ul>
+
+        <h4 id="al-sync">Staying up to date</h4>
+        <ul>
+          <li>The phone checks your calendars <b>every 15 minutes</b>, even with the app closed, and right away when you open the app. 15 minutes is the shortest Android allows.</li>
+          <li>Added, moved and deleted events update their alarms at that check. To make a last-minute change count, just open the app.</li>
+          <li>Alarms are set for the next 31 days and are restored automatically after a reboot.</li>
+          <li>Without internet, alarms that were already set still ring.</li>
+        </ul>
+
+        <h4 id="al-check">Checklist: is everything working?</h4>
+        <ol>
+          <li><b>⚙ Settings → Calendar → Phone alarm permissions → Check.</b> Every line should have a green tick. Tap <b>Fix</b> on any red one.</li>
+          <li>On Xiaomi, Redmi, Oppo, Vivo, Realme or OnePlus phones: on the app's settings page, also allow <b>Autostart</b> and set Battery to <b>No restrictions</b>.</li>
+          <li>The same screen lists the <b>next alarms</b> the phone has set, so you can confirm an event is covered.</li>
+          <li>Press <b>Test</b> and lock the phone. The alarm screen should appear within 10 seconds.</li>
+        </ol>
+      </section>
+
+      <section data-gsec="goals">
+        <h3>Goals</h3>
+        <button class="btn btn-sm btn-ghost" data-guide-nav="page-goals">Open the Goals page →</button>
+        <ul>
+          <li><b>+ New goal:</b> give it a title, priority (high, medium or low), a deadline and notes.</li>
+          <li>Tap a goal to open it and add <b>subtasks</b>, each with its own deadline. Drag subtasks to reorder them.</li>
+          <li><b>Progress</b> is the average of the subtasks (a done subtask counts as 100%). A goal without subtasks has a slider to set its progress by hand.</li>
+          <li>Sort by deadline, priority, progress or date created. The top of the page shows totals and upcoming deadlines.</li>
+          <li>Items due within the warning time (Settings, default 48 hours) are marked urgent, and the app can beep and notify you.</li>
+        </ul>
+      </section>
+
+      <section data-gsec="routines">
+        <h3>Routines</h3>
+        <button class="btn btn-sm btn-ghost" data-guide-nav="page-routines">Open the Routines page →</button>
+        <ul>
+          <li><b>+ New routine:</b> name it and choose <b>Daily</b>, <b>Weekly</b> or <b>Monthly</b>.</li>
+          <li><b>Frequency</b> means every N periods: Weekly with 2 means every second week.</li>
+          <li>An end date is optional.</li>
+          <li>Tick a routine when it's done for the current period. Weeks start on Sunday.</li>
+          <li>The Monthly report shows each routine as achieved (green), missed (red), not scheduled (grey) or upcoming.</li>
+        </ul>
+      </section>
+
+      <section data-gsec="finance">
+        <h3>Financials</h3>
+        <button class="btn btn-sm btn-ghost" data-guide-nav="page-financials">Open the Financials page →</button>
+        <ul>
+          <li><b>Starting balances:</b> what you had in each place (bank, cash…) when you started.</li>
+          <li><b>+ Add transaction:</b> amount, came in or went out, mode (UPI, Cash, Credit Card, Other bank transfer), category and date. The page shows your current balance.</li>
+          <li><b>Categories</b> are edited in Settings → Finances. Deleting a category never changes existing transactions.</li>
+          <li><b>Import</b> (Settings → Finances): a .json or .csv file with date, description, amount, direction, mode and category. Rows that already exist are skipped.</li>
+          <li><b>⬇ Export PDF:</b> all transactions, a date range, a month range or one category. Choose "Save as PDF" in the print window.</li>
+        </ul>
+      </section>
+
+      <section data-gsec="report">
+        <h3>Monthly report</h3>
+        <button class="btn btn-sm btn-ghost" data-guide-nav="page-report">Open the Monthly report →</button>
+        <ul>
+          <li>Use the arrows to pick a month.</li>
+          <li><b>Goals and subtasks:</b> how many were due, and how many were done on time.</li>
+          <li><b>Routines:</b> expected vs completed, with a dot per period.</li>
+          <li><b>Money:</b> received, spent and net, plus in, out and balance per category.</li>
+        </ul>
+      </section>
+
+      <section data-gsec="settings">
+        <h3>Settings &amp; sync</h3>
+        <ul>
+          <li><b>Google Drive:</b> shows the signed-in account and the last sync time. <b>Sync now</b> reloads your data from Drive. <b>Disconnect</b> signs you out.</li>
+          <li><b>Your name</b> is shown in the Home heading.</li>
+          <li><b>Sound alerts</b> and <b>Warn when deadline is within</b> control goal deadline warnings.</li>
+          <li><b>Calendar:</b> connected accounts, the default alarm time, the snooze length, and (in the Android app) the permissions check and the test alarm.</li>
+          <li><b>Finances:</b> categories and import.</li>
+          <li><b>Clear all data</b> deletes all goals, routines and money records on this device <i>and</i> in Drive. It can't be undone. Calendar accounts and settings are kept.</li>
+        </ul>
+        <h4>How sync works</h4>
+        <ul>
+          <li>Each change is sent to your Drive. When the app opens, it loads the latest copy from Drive.</li>
+          <li>If you edit on two devices at the same moment, the last save wins.</li>
+        </ul>
+      </section>
+
+      <section data-gsec="help">
+        <h3>Problems?</h3>
+        <h4>An alarm didn't ring</h4>
+        <ol>
+          <li>Run the checklist in <a data-gtab-link="alarms">Alarms</a>: every permission green, and Autostart and No restrictions on phones that have them.</li>
+          <li>Tap the event: is its 🔔 on, and does it show the time you expected?</li>
+          <li>In the permissions screen, is the alarm in the "Next alarms" list? If not, open the app once to sync, then check again.</li>
+          <li>Is the phone's alarm volume up?</li>
+        </ol>
+        <h4>An account says "Needs sign-in" or "Couldn't load"</h4>
+        <ul>
+          <li>Tap <b>Sign in</b> next to it. On the phone, make sure the account is added under Android Settings → Accounts.</li>
+          <li>A blocked or suspended Google Workspace account can't be read until it's active again.</li>
+        </ul>
+        <h4>I don't see a new event</h4>
+        <ul>
+          <li>Press ⟳ Refresh. Check that the event is in a calendar you own, isn't declined, and isn't a birthday or a Gmail-added event.</li>
+        </ul>
+        <h4>The app looks out of date</h4>
+        <ul>
+          <li>Close it fully and open it again, twice. Website updates arrive on their own.</li>
+          <li>Changes to the phone alarms themselves need the newest APK from the release link in <a data-gtab-link="start">Getting started</a>.</li>
+        </ul>
+      </section>
     </div>
   </div>
 </div>
@@ -1178,6 +1450,9 @@
       <span>Snooze length (minutes)</span>
       <input type="number" class="num-input" id="calSnoozeInput" min="1" max="60">
     </div>
+    <div class="settings-row">
+      <span class="field-hint" style="margin:0;">How alarms decide when to ring: <a href="#" data-guide="alarms" style="color:var(--teal);">read the guide</a></span>
+    </div>
     <div class="settings-row native-only">
       <span>Phone alarm permissions</span>
       <button class="btn btn-sm btn-ghost" id="calPermBtn">Check</button>
@@ -1203,6 +1478,10 @@
     <div class="settings-row" style="border-top:none;">
       <span>About this app</span>
       <button class="btn btn-sm btn-ghost" id="aboutBtn">About</button>
+    </div>
+    <div class="settings-row">
+      <span>User guide: how everything works</span>
+      <button class="btn btn-sm btn-ghost" data-guide="start">📖 Open</button>
     </div>
     <div class="settings-row">
       <span style="color:var(--red);">Clear all data</span>
@@ -2204,10 +2483,13 @@
   document.getElementById("testSoundBtn").onclick = function(){ playAlertSound(); };
   document.getElementById("clearDataBtn").onclick = function(){
     if(confirm("This will permanently delete all goals, routines, and financial data. Continue?")){
-      state = {
+      var keep = state.settings;
+      state = fillCalendarDefaults({
         goals: [], routines: [], finance: { initialBalances: [], transactions: [], categories: (state.finance.categories || DEFAULT_CATEGORIES).slice() },
-        settings: { soundEnabled: true, warnHours: 48, userName: state.settings.userName || "" }
-      };
+        settings: { soundEnabled: true, warnHours: 48, userName: keep.userName || "",
+          calendarAccounts: keep.calendarAccounts, reminderMinutes: keep.reminderMinutes, snoozeMinutes: keep.snoozeMinutes },
+        calendar: state.calendar
+      });
       alertedIds = {};
       saveState();
       render();
@@ -3230,7 +3512,43 @@
 
   // ---------- About ----------
   var aboutOverlay = document.getElementById("aboutOverlay");
-  document.getElementById("aboutBtn").onclick = function(){ aboutOverlay.classList.add("show"); };
+  document.getElementById("aboutBtn").onclick = function(){
+    settingsOverlay.classList.remove("show"); // show About on its own, not hidden behind Settings
+    aboutOverlay.classList.add("show");
+  };
+
+  // ---------- User guide ----------
+  var guideOverlay = document.getElementById("guideOverlay");
+  function showGuideTab(tab){
+    document.querySelectorAll("#guideTabs [data-gtab]").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-gtab") === tab); });
+    document.querySelectorAll("#guideBody [data-gsec]").forEach(function(sec){ sec.classList.toggle("on", sec.getAttribute("data-gsec") === tab); });
+    document.getElementById("guideBody").scrollTop = 0;
+    var active = document.querySelector('#guideTabs [data-gtab="' + tab + '"]');
+    if(active && active.scrollIntoView) active.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+  function openGuide(tab){
+    document.querySelectorAll(".overlay.show").forEach(function(o){ if(o !== guideOverlay) o.classList.remove("show"); });
+    document.getElementById("guideDefaultMins").textContent = state.settings.reminderMinutes;
+    showGuideTab(tab || "start");
+    guideOverlay.classList.add("show");
+  }
+  document.body.addEventListener("click", function(e){
+    var b = e.target.closest("[data-guide]");
+    if(b){ e.preventDefault(); openGuide(b.getAttribute("data-guide")); }
+  });
+  document.getElementById("guideTabs").onclick = function(e){
+    var b = e.target.closest("[data-gtab]"); if(b) showGuideTab(b.getAttribute("data-gtab"));
+  };
+  document.getElementById("guideBody").onclick = function(e){
+    var j = e.target.closest("[data-gjump]");
+    if(j){ e.preventDefault(); var t = document.getElementById(j.getAttribute("data-gjump")); if(t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    var l = e.target.closest("[data-gtab-link]");
+    if(l){ e.preventDefault(); showGuideTab(l.getAttribute("data-gtab-link")); return; }
+    var n = e.target.closest("[data-guide-nav]");
+    if(n){ guideOverlay.classList.remove("show"); navigateTo(n.getAttribute("data-guide-nav")); }
+  };
+  document.getElementById("guideCloseBtn").onclick = function(){ guideOverlay.classList.remove("show"); };
+  guideOverlay.onclick = function(e){ if(e.target === guideOverlay) guideOverlay.classList.remove("show"); };
   document.getElementById("aboutCloseBtn").onclick = function(){ aboutOverlay.classList.remove("show"); };
   aboutOverlay.onclick = function(e){ if(e.target === aboutOverlay) aboutOverlay.classList.remove("show"); };
 
