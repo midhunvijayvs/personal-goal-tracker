@@ -41,14 +41,27 @@ class AlarmService : Service() {
 
         fun whenText(ctx: Context, b: Bundle): String {
             val start = b.getLong(AlarmScheduler.EXTRA_START)
-            if (b.getBoolean(AlarmScheduler.EXTRA_ALL_DAY)) return "All day today"
+            val now = System.currentTimeMillis()
+            val mins = Math.round((start - now) / 60_000.0)
+            if (b.getBoolean(AlarmScheduler.EXTRA_ALL_DAY)) {
+                return if (start <= now) "All day today" else "All day, " + relative(mins)
+            }
             val t = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(start))
-            val mins = Math.round((start - System.currentTimeMillis()) / 60_000.0)
+            val day = if (android.text.format.DateUtils.isToday(start)) "" else
+                android.text.format.DateUtils.formatDateTime(ctx, start,
+                    android.text.format.DateUtils.FORMAT_SHOW_WEEKDAY or android.text.format.DateUtils.FORMAT_ABBREV_WEEKDAY) + " "
             return when {
-                mins > 1 -> "Starts at $t (in $mins minutes)"
+                mins > 1 -> "Starts $day$t (${relative(mins)})"
                 mins >= -1 -> "Starts now ($t)"
                 else -> "Started at $t"
             }
+        }
+
+        /** "in 15 minutes", "in 3 h 20 min", "in 2 days". */
+        fun relative(mins: Long): String = when {
+            mins < 60 -> "in $mins minute" + (if (mins == 1L) "" else "s")
+            mins < 48 * 60 -> "in ${mins / 60} h" + (if (mins % 60 != 0L) " ${mins % 60} min" else "")
+            else -> "in ${Math.round(mins / 1440.0)} days"
         }
     }
 

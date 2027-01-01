@@ -1187,7 +1187,7 @@
       <button class="btn btn-sm btn-ghost" id="calTestAlarmBtn">Test</button>
     </div>
     <div class="settings-row web-only">
-      <span class="field-hint" style="margin:0;">Alarms ring only in the Android app. All-day events ring at 9:00 AM that day.</span>
+      <span class="field-hint" style="margin:0;">Alarms ring only in the Android app. An event with its own notifications in Google Calendar (e.g. 2 days before) rings at those times instead. All-day events ring at 9:00 AM that day.</span>
     </div>
     <div class="settings-section">Finances</div>
     <div class="settings-row" style="border-top:none;">
@@ -3497,7 +3497,7 @@
             "&eventTypes=default&maxResults=2500" +
             "&timeMin=" + encodeURIComponent(new Date(range.start).toISOString()) +
             "&timeMax=" + encodeURIComponent(new Date(range.end).toISOString()) +
-            "&fields=" + encodeURIComponent("items(id,recurringEventId,summary,location,description,start,end,status,eventType,colorId,attendees(self,responseStatus),htmlLink)");
+            "&fields=" + encodeURIComponent("items(id,recurringEventId,summary,location,description,start,end,status,eventType,colorId,reminders(useDefault,overrides(minutes)),attendees(self,responseStatus),htmlLink)");
           return calFetch(email, url).then(function(res){
             return (res.items || []).map(function(e){ return toCalEvent(email, c, e); }).filter(Boolean);
           });
@@ -3531,7 +3531,11 @@
       title: e.summary || "(No title)",
       allDay: allDay, start: start, end: end,
       location: e.location || "", description: e.description || "", link: e.htmlLink || "",
-      color: GOOGLE_EVENT_COLORS[e.colorId] || cal.backgroundColor || "#039BE5"
+      color: GOOGLE_EVENT_COLORS[e.colorId] || cal.backgroundColor || "#039BE5",
+      // The event's own notifications from Google Calendar (minutes before); null = use the Settings default.
+      reminders: (e.reminders && e.reminders.useDefault === false && e.reminders.overrides && e.reminders.overrides.length)
+        ? e.reminders.overrides.map(function(o){ return o.minutes; }).filter(function(m, i, a){ return a.indexOf(m) === i; }).sort(function(a, b){ return b - a; })
+        : null
     };
   }
 
@@ -3648,6 +3652,19 @@
     if(!document.hidden && currentPageId === "page-calendar") refreshCalendar();
   });
 
+  function minutesText(m){
+    if(m === 0) return "at start";
+    if(m % 10080 === 0) return (m / 10080) + (m === 10080 ? " week" : " weeks") + " before";
+    if(m % 1440 === 0) return (m / 1440) + (m === 1440 ? " day" : " days") + " before";
+    if(m % 60 === 0) return (m / 60) + (m === 60 ? " hour" : " hours") + " before";
+    return m + " min before";
+  }
+  function alarmTimesText(ev){
+    if(ev.reminders) return "Alarm " + ev.reminders.map(minutesText).join(", ") + " (from Google Calendar)";
+    if(ev.allDay) return "Alarm at 9:00 AM that day (default)";
+    return "Alarm " + minutesText(state.settings.reminderMinutes) + " (default from Settings)";
+  }
+
   function findCalEvent(key){ return allCalEvents().filter(function(e){ return e.key === key; })[0]; }
 
   document.getElementById("calPrev").onclick = function(){ calMonthOffset--; renderCalendar(); refreshCalendar(); };
@@ -3694,6 +3711,7 @@
       '<div class="cal-ev-detail">' + escapeHtml(when) + '</div>' +
       '<div class="cal-ev-detail"><span class="cal-dot" style="background:'+evColor(ev)+'"></span> ' + escapeHtml(ev.email) + (ev.calName ? ' · ' + escapeHtml(ev.calName) : '') + '</div>' +
       (ev.location ? '<div class="cal-ev-detail">📍 ' + escapeHtml(ev.location) + '</div>' : '') +
+      '<div class="cal-ev-detail">⏰ ' + escapeHtml(alarmTimesText(ev)) + '</div>' +
       (ev.description ? '<div class="cal-ev-desc">' + escapeHtml(ev.description.replace(/<[^>]+>/g, " ")) + '</div>' : '');
     var link = document.getElementById("calEvOpenLink");
     link.style.display = ev.link ? "" : "none";

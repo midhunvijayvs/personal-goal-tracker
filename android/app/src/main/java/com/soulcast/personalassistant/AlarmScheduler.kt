@@ -49,16 +49,24 @@ object AlarmScheduler {
                 if (off.optBoolean(key) || (series.isNotEmpty() && off.optBoolean(series))) continue
                 val start = e.optLong("start")
                 val allDay = e.optBoolean("allDay")
-                val trigger = if (allDay) {
-                    Calendar.getInstance().apply {
+                // The event's own Google Calendar notifications (e.g. "2 days before"); when it has
+                // none, the default from Settings (all-day events: 9:00 AM that day).
+                val own = e.optJSONArray("reminders")
+                val triggers = ArrayList<Long>()
+                if (own != null && own.length() > 0) {
+                    for (k in 0 until own.length()) triggers.add(start - own.optLong(k) * 60_000L)
+                } else if (allDay) {
+                    triggers.add(Calendar.getInstance().apply {
                         timeInMillis = start
                         set(Calendar.HOUR_OF_DAY, ALL_DAY_HOUR); set(Calendar.MINUTE, 0)
                         set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
-                    }.timeInMillis
-                } else start - reminderMin * 60_000L
-                if (trigger > now) out.add(Alarm(key, e.optString("title"), start, allDay, trigger,
-                    e.optLong("end", start), e.optString("email", email), e.optString("calendar"), e.optString("location"),
-                    e.optString("color")))
+                    }.timeInMillis)
+                } else triggers.add(start - reminderMin * 60_000L)
+                for (trigger in triggers.distinct()) {
+                    if (trigger > now) out.add(Alarm(key, e.optString("title"), start, allDay, trigger,
+                        e.optLong("end", start), e.optString("email", email), e.optString("calendar"), e.optString("location"),
+                        e.optString("color")))
+                }
             }
         }
         // Snoozes and test alarms
